@@ -1,0 +1,332 @@
+<template>
+  <div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <!-- Logo 和网站名称 -->
+          <Logo />
+
+          <!-- 中间导航 -->
+          <div v-auto-animate class="hidden md:flex items-center space-x-1">
+            <NuxtLink
+              to="/"
+              class="nav-link"
+              :class="{ 'nav-link-active': $route.path === '/' }"
+            >
+              <HomeOutlined class="mr-1" />
+              主页
+            </NuxtLink>
+            <NuxtLink
+              to="/question-bank"
+              class="nav-link"
+              :class="{ 'nav-link-active': $route.path.startsWith('/question-bank') }"
+            >
+              <DatabaseOutlined class="mr-1" />
+              题库
+            </NuxtLink>
+            <NuxtLink
+              to="/practice"
+              class="nav-link"
+              :class="{ 'nav-link-active': $route.path.startsWith('/practice') }"
+            >
+              <ReadOutlined class="mr-1" />
+              背题
+            </NuxtLink>
+          </div>
+
+          <!-- 右侧用户信息 -->
+          <div class="flex items-center space-x-4">
+            <!-- 深色模式切换 -->
+            <button
+              @click="toggleDarkMode"
+              class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              :title="colorMode.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
+            >
+              <Icon
+                :name="colorMode.value === 'dark' ? 'ph:sun-bold' : 'ph:moon-bold'"
+                class="text-xl text-gray-600 dark:text-gray-300"
+              />
+            </button>
+
+            <!-- 未登录 -->
+            <template v-if="!isLogin">
+              <a-button
+                type="primary"
+                shape="round"
+                class="login-btn"
+                @click="navigateTo('/login')"
+              >
+                <template #icon>
+                  <UserOutlined />
+                </template>
+                登录
+              </a-button>
+            </template>
+
+            <!-- 已登录 -->
+            <template v-else>
+              <a-dropdown>
+                <div class="user-info">
+                  <a-avatar :src="currentUser?.userAvatar" :size="36">
+                    <template #icon>
+                      <UserOutlined />
+                    </template>
+                  </a-avatar>
+                  <span class="ml-2 hidden md:inline">{{ currentUser?.userName || '用户' }}</span>
+                </div>
+                <template #overlay>
+                  <a-menu>
+                    <a-menu-item key="profile" @click="navigateTo('/profile')">
+                      <UserOutlined class="mr-2" />
+                      个人中心
+                    </a-menu-item>
+                    <a-menu-item key="settings" @click="navigateTo('/settings')">
+                      <SettingOutlined class="mr-2" />
+                      设置
+                    </a-menu-item>
+                    <a-menu-divider />
+                    <a-menu-item key="logout" @click="handleLogout">
+                      <LogoutOutlined class="mr-2" />
+                      退出登录
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
+            </template>
+          </div>
+
+          <!-- 移动端菜单按钮 -->
+          <div class="md:hidden">
+            <a-button
+              type="text"
+              @click="mobileMenuOpen = !mobileMenuOpen"
+            >
+              <MenuOutlined v-if="!mobileMenuOpen" />
+              <CloseOutlined v-else />
+            </a-button>
+          </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div
+          v-if="mobileMenuOpen"
+          class="md:hidden py-4 space-y-2 border-t border-gray-100"
+        >
+          <NuxtLink
+            to="/"
+            class="mobile-nav-link"
+            @click="mobileMenuOpen = false"
+          >
+            <HomeOutlined class="mr-2" />
+            主页
+          </NuxtLink>
+          <NuxtLink
+            to="/question-bank"
+            class="mobile-nav-link"
+            @click="mobileMenuOpen = false"
+          >
+            <DatabaseOutlined class="mr-2" />
+            题库
+          </NuxtLink>
+          <NuxtLink
+            to="/practice"
+            class="mobile-nav-link"
+            @click="mobileMenuOpen = false"
+          >
+            <ReadOutlined class="mr-2" />
+            背题
+          </NuxtLink>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- 底部 -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto transition-colors duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <!-- 关于 -->
+          <div>
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">关于</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="#" class="footer-link">关于我们</a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">团队介绍</a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">加入我们</a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 联系我们 -->
+          <div>
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">联系我们</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="#" class="footer-link">
+                  <MailOutlined class="mr-1" />
+                  邮箱联系
+                </a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">
+                  <WechatOutlined class="mr-1" />
+                  微信客服
+                </a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">
+                  <QqOutlined class="mr-1" />
+                  QQ交流群
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 友情链接 -->
+          <div>
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">友情链接</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="#" class="footer-link">编程导航</a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">代码随想录</a>
+              </li>
+              <li>
+                <a href="#" class="footer-link">力扣中国</a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 二维码 -->
+          <div>
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">关注我们</h3>
+            <div class="bg-gray-100 dark:bg-gray-700 w-32 h-32 rounded-lg flex items-center justify-center transition-colors duration-300">
+              <QrcodeOutlined class="text-4xl text-gray-400 dark:text-gray-500" />
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">扫码关注公众号</p>
+          </div>
+        </div>
+
+        <!-- 底部版权信息 -->
+        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+          <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              © 2025 八股通. All rights reserved.
+            </div>
+            <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+              <a href="#" class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+                <SafetyOutlined class="mr-1" />
+                网络备案号：京ICP备XXXXXXXX号
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  HomeOutlined,
+  DatabaseOutlined,
+  ReadOutlined,
+  UserOutlined,
+  MenuOutlined,
+  CloseOutlined,
+  MailOutlined,
+  WechatOutlined,
+  QqOutlined,
+  QrcodeOutlined,
+  SafetyOutlined,
+  SettingOutlined,
+  LogoutOutlined,
+} from '@ant-design/icons-vue'
+import { vAutoAnimate } from '@formkit/auto-animate/vue'
+
+const mobileMenuOpen = ref(false)
+const { currentUser, isLogin, logout } = useUser()
+const colorMode = useColorMode()
+
+// 切换深色模式
+const toggleDarkMode = () => {
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+}
+
+// 退出登录
+const handleLogout = async () => {
+  await logout()
+}
+
+// 页面加载时获取用户信息
+onMounted(async () => {
+  const { fetchCurrentUser } = useUser()
+  await fetchCurrentUser()
+})
+</script>
+
+<style scoped>
+/* 导航链接样式 */
+.nav-link {
+  @apply px-4 py-2 rounded-lg text-gray-700 dark:text-gray-300 font-medium transition-all duration-200 flex items-center;
+  @apply hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400;
+}
+
+.nav-link-active {
+  @apply bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400;
+}
+
+/* 移动端导航链接 */
+.mobile-nav-link {
+  @apply block px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 font-medium transition-all duration-200;
+  @apply hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400 flex items-center;
+}
+
+/* 登录按钮 */
+.login-btn {
+  @apply bg-gradient-to-r from-blue-500 to-purple-600 border-0 shadow-md;
+  @apply hover:shadow-lg hover:scale-105 transition-all duration-200;
+}
+
+/* 底部链接 */
+.footer-link {
+  @apply text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200 flex items-center;
+}
+
+/* 用户信息 */
+.user-info {
+  @apply flex items-center cursor-pointer px-3 py-2 rounded-lg;
+  @apply hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200;
+}
+
+/* 全局图标垂直居中优化 */
+:deep(.anticon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+/* 登录按钮图标居中 */
+.login-btn :deep(.anticon) {
+  margin-right: 6px;
+}
+
+/* 菜单项图标居中 */
+:deep(.ant-menu-item) {
+  display: flex;
+  align-items: center;
+}
+</style>
+
