@@ -181,15 +181,28 @@ const handleDifficultyChange = (value: any) => {
 
 const handleBankClick = (bank: any) => {
   console.log('点击题库:', bank)
-  // TODO: 跳转到题库详情页
+  // 跳转到题库详情页
+  navigateTo(`/question-bank/${bank.id}`)
 }
 </script>
 
 <style scoped>
 .bank-card {
   @apply bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300;
-  @apply border border-gray-100 dark:border-gray-700 hover:border-blue-200 dark:hover:border-blue-500 cursor-pointer;
+  @apply border border-gray-100 hover:border-gray-300 cursor-pointer;
   @apply hover:-translate-y-1;
+}
+
+.bank-card:hover {
+  background-color: #f3f4f6;
+}
+
+.dark .bank-card {
+  @apply dark:border-gray-600;
+}
+
+.dark .bank-card:hover {
+  @apply dark:border-gray-500;
 }
 
 .bank-icon {

@@ -173,3 +173,25 @@ export function listQuestionByBankId(bankId: number, data: QuestionQueryRequest)
   })
 }
 
+/**
+ * 题库题目查询请求参数（带筛选条件）
+ */
+export interface QuestionBankQuestionQueryRequest extends QuestionQueryRequest {
+  bankId: number
+  searchKeyword?: string
+  status?: 'not-started' | 'in-progress' | 'completed'
+}
+
+/**
+ * 获取题库详情（包含统计信息）
+ */
+export function getQuestionBankDetail(id: number) {
+  return get<QuestionBankVO & {
+    questionCount: number
+    estimatedTime: number
+    completionRate: number
+  }>('/questionBank/detail', { id }, {
+    showError: true,
+  })
+}
+
