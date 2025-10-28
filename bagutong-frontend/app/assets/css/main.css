@@ -322,3 +322,28 @@
 .dark .ant-select-item-option-selected .ant-select-item-option-state {
   color: #60a5fa !important;
 }
+
+/* 深色模式下的输入框 placeholder */
+.dark .ant-input::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+.dark .ant-input-password::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+.dark .ant-input {
+  color: #ffffff !important;
+}
+
+.dark .ant-input-password {
+  color: #ffffff !important;
+}
+
+/* 深色模式下的选择器 placeholder */
+.dark .ant-select-selection-placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}

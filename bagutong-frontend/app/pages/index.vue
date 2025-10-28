@@ -3,7 +3,7 @@
     <!-- Hero Section -->
     <section class="hero-section bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 py-20 transition-colors duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center" v-auto-animate>
+        <div v-auto-animate class="text-center">
           <div class="inline-flex items-center px-4 py-2 bg-blue-100 dark:bg-blue-900/30 rounded-full mb-6 transition-colors duration-300">
             <Icon name="ph:target-bold" class="text-blue-600 dark:text-blue-400 mr-2" />
             <span class="text-blue-600 dark:text-blue-400 font-medium text-sm">科学记忆 · AI 赋能 · 个性化学习</span>
@@ -20,7 +20,7 @@
           <p class="text-lg text-gray-500 dark:text-gray-400 mb-8 max-w-2xl mx-auto transition-colors duration-300">
             让每一次学习都更有效，让每一次复习都恰到好处
           </p>
-          <div class="flex justify-center space-x-4" v-auto-animate>
+          <div v-auto-animate class="flex justify-center space-x-4">
             <a-button
               type="primary"
               size="large"
@@ -47,7 +47,7 @@
           </div>
 
           <!-- 核心数据展示 -->
-          <div class="mt-12 grid grid-cols-3 gap-8 max-w-2xl mx-auto" v-auto-animate>
+          <div v-auto-animate class="mt-12 grid grid-cols-3 gap-8 max-w-2xl mx-auto">
             <div class="text-center stat-card">
               <Icon name="ph:book-open-bold" class="text-4xl text-blue-600 dark:text-blue-400 mb-2 mx-auto" />
               <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">10000+</div>
@@ -71,12 +71,12 @@
     <!-- 核心亮点介绍 -->
     <section class="py-20 bg-white dark:bg-gray-800 transition-colors duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" v-auto-animate>
+        <div v-auto-animate class="text-center mb-16">
           <h2 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4 transition-colors duration-300">三大核心功能</h2>
           <p class="text-xl text-gray-600 dark:text-gray-400 transition-colors duration-300">科学方法 + AI 技术 + 个性化定制</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8" v-auto-animate>
+        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <!-- 核心功能 1: 艾宾浩斯遗忘曲线 -->
           <div class="feature-card group">
             <div class="feature-icon-large bg-gradient-to-br from-blue-500 to-blue-600">
@@ -188,12 +188,12 @@
     <!-- 学习流程 -->
     <section class="py-20 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" v-auto-animate>
+        <div v-auto-animate class="text-center mb-16">
           <h2 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4 transition-colors duration-300">科学的学习流程</h2>
           <p class="text-xl text-gray-600 dark:text-gray-400 transition-colors duration-300">四步掌握知识，轻松应对面试</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6" v-auto-animate>
+        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <!-- 步骤 1 -->
           <div class="process-card">
             <div class="process-number">1</div>
@@ -248,12 +248,12 @@
     <!-- 用户评价 -->
     <section class="py-20 bg-white dark:bg-gray-800 transition-colors duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16" v-auto-animate>
+        <div v-auto-animate class="text-center mb-16">
           <h2 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4 transition-colors duration-300">用户真实反馈</h2>
           <p class="text-xl text-gray-600 dark:text-gray-400 transition-colors duration-300">10 万+ 用户的共同选择</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8" v-auto-animate>
+        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <!-- 评价 1 -->
           <div class="testimonial-card">
             <div class="flex items-center mb-4">
@@ -331,6 +331,7 @@
             </template>
           </a-button>
           <a-button
+            type="default"
             size="large"
             shape="round"
             class="cta-btn-outline"
@@ -420,8 +421,18 @@ import { vAutoAnimate } from '@formkit/auto-animate/vue'
 }
 
 .cta-btn-outline {
-  @apply border-2 border-white text-white font-semibold px-8;
+  @apply bg-transparent border-2 border-white text-white font-semibold px-8;
   @apply hover:bg-white hover:text-blue-600 hover:scale-105 transition-all duration-200;
+  color: white !important;
+}
+
+.cta-btn-outline:hover {
+  color: #2563EB !important;
+}
+
+/* 确保按钮内部文字颜色正确 */
+.cta-btn-outline :deep(span) {
+  color: inherit !important;
 }
 
 /* 图标居中 */
