@@ -271,7 +271,8 @@ definePageMeta({
   layout: false, // 不使用默认布局
 })
 
-const { login } = useUser()
+const { login, currentUser, isLogin } = useUser()
+const route = useRoute() // Nuxt 自动提供的路由对象
 const loading = ref(false)
 const rememberMe = ref(false)
 const loginMode = ref<'sms' | 'password'>('sms')
@@ -361,7 +362,9 @@ const handleSmsLogin = async () => {
     // 调用短信登录API
     // const success = await smsLogin({ phone: smsForm.phone, verifyCode: smsForm.verifyCode })
     message.success('登录成功')
-    navigateTo('/')
+    // 如果有 redirect 参数，跳转到指定页面，否则跳转到首页
+    const redirect = route.query.redirect as string || '/'
+    navigateTo(redirect)
   } catch (error) {
     console.error('登录失败:', error)
     message.error('登录失败')
@@ -373,15 +376,38 @@ const handleSmsLogin = async () => {
 // 处理密码登录
 const handlePasswordLogin = async () => {
   loading.value = true
+  console.log('🔵 开始登录...')
+  console.log('账号:', passwordForm.userAccount)
+
   try {
     const success = await login(passwordForm)
+    console.log('🔵 登录结果:', success)
+    console.log('🔵 当前用户:', currentUser.value)
+    console.log('🔵 是否登录:', isLogin.value)
+
     if (success) {
-      message.success('登录成功')
-      navigateTo('/')
+      console.log('✅ 登录成功！')
+
+      // 如果有 redirect 参数，跳转到指定页面，否则跳转到首页
+      const redirect = route.query.redirect as string || '/'
+      console.log('🔵 准备跳转到:', redirect)
+
+      // 等待状态更新
+      await nextTick()
+      console.log('🔵 状态已更新，开始跳转...')
+
+      // 使用 window.location.href 强制刷新页面
+      if (import.meta.client) {
+        window.location.href = redirect
+      } else {
+        navigateTo(redirect)
+      }
+    } else {
+      console.log('❌ 登录失败')
+      // 模拟模式下，login 函数已经显示了错误消息
     }
   } catch (error) {
-    console.error('登录失败:', error)
-    message.error('登录失败')
+    console.error('❌ 登录异常:', error)
   } finally {
     loading.value = false
   }

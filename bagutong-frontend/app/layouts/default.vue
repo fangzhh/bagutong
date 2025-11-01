@@ -81,10 +81,6 @@
                       <UserOutlined class="mr-2" />
                       个人中心
                     </a-menu-item>
-                    <a-menu-item key="settings" @click="navigateTo('/settings')">
-                      <SettingOutlined class="mr-2" />
-                      设置
-                    </a-menu-item>
                     <a-menu-divider />
                     <a-menu-item key="logout" @click="handleLogout">
                       <LogoutOutlined class="mr-2" />
@@ -259,6 +255,12 @@ const mobileMenuOpen = ref(false)
 const { currentUser, isLogin, logout } = useUser()
 const colorMode = useColorMode()
 
+// 监听登录状态变化
+watch(isLogin, (newValue) => {
+  console.log('登录状态变化:', newValue)
+  console.log('当前用户:', currentUser.value)
+})
+
 // 切换深色模式
 const toggleDarkMode = () => {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
@@ -273,6 +275,8 @@ const handleLogout = async () => {
 onMounted(async () => {
   const { fetchCurrentUser } = useUser()
   await fetchCurrentUser()
+  console.log('页面加载完成，登录状态:', isLogin.value)
+  console.log('当前用户:', currentUser.value)
 })
 </script>
 
