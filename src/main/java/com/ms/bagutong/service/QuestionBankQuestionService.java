@@ -32,7 +32,7 @@ public interface QuestionBankQuestionService extends IService<QuestionBankQuesti
      * @return
      */
     QueryWrapper<QuestionBankQuestion> getQueryWrapper(QuestionBankQuestionQueryRequest question_bank_questionQueryRequest);
-    
+
     /**
      * 获取题库题目关联封装
      *

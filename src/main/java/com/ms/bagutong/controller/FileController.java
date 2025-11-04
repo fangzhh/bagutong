@@ -14,6 +14,9 @@ import com.ms.bagutong.service.UserService;
 import java.io.File;
 import java.util.Arrays;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * @author RobustH
  */
+@Tag(name = "文件管理", description = "文件上传相关接口")
 @RestController
 @RequestMapping("/file")
 @Slf4j
@@ -48,9 +52,12 @@ public class FileController {
      * @param request
      * @return
      */
+    @Operation(summary = "文件上传", description = "上传文件到云存储，支持用户头像等业务场景")
     @PostMapping("/upload")
-    public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile,
-            UploadFileRequest uploadFileRequest, HttpServletRequest request) {
+    public BaseResponse<String> uploadFile(
+            @Parameter(description = "要上传的文件", required = true) @RequestPart("file") MultipartFile multipartFile,
+            @Parameter(description = "文件上传请求参数") UploadFileRequest uploadFileRequest,
+            HttpServletRequest request) {
         String biz = uploadFileRequest.getBiz();
         FileUploadBizEnum fileUploadBizEnum = FileUploadBizEnum.getEnumByValue(biz);
         if (fileUploadBizEnum == null) {

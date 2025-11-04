@@ -2,6 +2,8 @@ package com.ms.bagutong.model.dto.user;
 
 import com.ms.bagutong.common.PageRequest;
 import java.io.Serializable;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -10,37 +12,27 @@ import lombok.EqualsAndHashCode;
  *
  * @author RobustH
  */
+@Schema(description = "用户查询请求")
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class UserQueryRequest extends PageRequest implements Serializable {
-    /**
-     * id
-     */
+
+    @Schema(description = "用户ID", example = "1")
     private Long id;
 
-    /**
-     * 开放平台id
-     */
+    @Schema(description = "微信开放平台ID")
     private String unionId;
 
-    /**
-     * 公众号openId
-     */
+    @Schema(description = "微信公众号OpenID")
     private String mpOpenId;
 
-    /**
-     * 用户昵称
-     */
+    @Schema(description = "用户昵称", example = "张三")
     private String userName;
 
-    /**
-     * 简介
-     */
+    @Schema(description = "用户简介")
     private String userProfile;
 
-    /**
-     * 用户角色：user/admin/ban
-     */
+    @Schema(description = "用户角色", example = "user", allowableValues = {"user", "admin", "ban"})
     private String userRole;
 
     private static final long serialVersionUID = 1L;

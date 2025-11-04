@@ -8,6 +8,9 @@ import com.ms.bagutong.model.dto.postthumb.PostThumbAddRequest;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.service.PostThumbService;
 import com.ms.bagutong.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author RobustH
  */
+@Tag(name = "帖子点赞管理", description = "帖子点赞和取消点赞相关接口")
 @RestController
 @RequestMapping("/post_thumb")
 @Slf4j
@@ -39,8 +43,10 @@ public class PostThumbController {
      * @param request
      * @return resultNum 本次点赞变化数
      */
+    @Operation(summary = "点赞/取消点赞帖子", description = "用户点赞或取消点赞帖子，返回点赞变化数")
     @PostMapping("/")
-    public BaseResponse<Integer> doThumb(@RequestBody PostThumbAddRequest postThumbAddRequest,
+    public BaseResponse<Integer> doThumb(
+            @Parameter(description = "帖子点赞请求参数", required = true) @RequestBody PostThumbAddRequest postThumbAddRequest,
             HttpServletRequest request) {
         if (postThumbAddRequest == null || postThumbAddRequest.getPostId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);

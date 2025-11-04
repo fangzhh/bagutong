@@ -2,6 +2,7 @@ package com.ms.bagutong.model.dto.questionBankQuestion;
 
 import com.ms.bagutong.common.PageRequest;
 import com.sun.jdi.LongValue;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -13,28 +14,21 @@ import java.util.List;
  *
  * @author RobustH
  */
+@Schema(description = "题库题目关联查询请求")
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class QuestionBankQuestionQueryRequest extends PageRequest implements Serializable {
 
-    /**
-     * id
-     */
+    @Schema(description = "关联ID", example = "1")
     private Long id;
 
-    /**
-     * id
-     */
+    @Schema(description = "排除的关联ID", example = "1")
     private Long notId;
 
-    /**
-     * 题库id
-     */
+    @Schema(description = "题库ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long questionBankId;
 
-    /**
-     * 用户id
-     */
+    @Schema(description = "用户ID", example = "1")
     private Long userId;
 
 

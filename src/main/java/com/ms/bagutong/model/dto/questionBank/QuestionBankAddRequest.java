@@ -1,6 +1,7 @@
 package com.ms.bagutong.model.dto.questionBank;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -11,22 +12,17 @@ import java.util.List;
  *
  * @author RobustH
  */
+@Schema(description = "题库创建请求")
 @Data
 public class QuestionBankAddRequest implements Serializable {
 
-    /**
-     * 标题
-     */
+    @Schema(description = "题库标题", requiredMode = Schema.RequiredMode.REQUIRED, example = "Java面试题库")
     private String title;
 
-    /**
-     * 描述
-     */
+    @Schema(description = "题库描述", example = "包含Java基础、集合、并发等常见面试题")
     private String description;
 
-    /**
-     * 图片
-     */
+    @Schema(description = "题库封面图片URL", example = "https://example.com/cover.jpg")
     private String picture;
 
 

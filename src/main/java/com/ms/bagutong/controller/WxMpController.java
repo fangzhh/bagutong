@@ -5,6 +5,9 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author RobustH
  **/
+@Tag(name = "微信公众号管理", description = "微信公众号消息接收和菜单设置相关接口")
 @RestController
 @RequestMapping("/")
 @Slf4j
@@ -39,6 +43,7 @@ public class WxMpController {
     @Resource
     private WxMpMessageRouter router;
 
+    @Operation(summary = "接收微信消息", description = "接收并处理微信公众号推送的消息")
     @PostMapping("/")
     public void receiveMessage(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -79,8 +84,13 @@ public class WxMpController {
         response.getWriter().println("不可识别的加密类型");
     }
 
+    @Operation(summary = "验证微信服务器", description = "验证微信服务器配置")
     @GetMapping("/")
-    public String check(String timestamp, String nonce, String signature, String echostr) {
+    public String check(
+            @Parameter(description = "时间戳") String timestamp,
+            @Parameter(description = "随机数") String nonce,
+            @Parameter(description = "签名") String signature,
+            @Parameter(description = "随机字符串") String echostr) {
         log.info("check");
         if (wxMpService.checkSignature(timestamp, nonce, signature)) {
             return echostr;
@@ -95,6 +105,7 @@ public class WxMpController {
      * @return
      * @throws WxErrorException
      */
+    @Operation(summary = "设置公众号菜单", description = "设置微信公众号的自定义菜单")
     @GetMapping("/setMenu")
     public String setMenu() throws WxErrorException {
         log.info("setMenu");

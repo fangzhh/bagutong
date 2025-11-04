@@ -19,6 +19,9 @@ import com.ms.bagutong.model.vo.PostVO;
 import com.ms.bagutong.service.PostService;
 import com.ms.bagutong.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author RobustH
  */
+@Tag(name = "帖子管理", description = "帖子的增删改查及搜索相关接口")
 @RestController
 @RequestMapping("/post")
 @Slf4j
@@ -53,8 +57,11 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "创建帖子", description = "用户创建新的帖子")
     @PostMapping("/add")
-    public BaseResponse<Long> addPost(@RequestBody PostAddRequest postAddRequest, HttpServletRequest request) {
+    public BaseResponse<Long> addPost(
+            @Parameter(description = "帖子创建请求参数", required = true) @RequestBody PostAddRequest postAddRequest,
+            HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         long newPostId = postService.addPost(postAddRequest, loginUser);
         return ResultUtils.success(newPostId);
@@ -67,8 +74,11 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "删除帖子", description = "用户删除自己创建的帖子")
     @PostMapping("/delete")
-    public BaseResponse<Boolean> deletePost(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
+    public BaseResponse<Boolean> deletePost(
+            @Parameter(description = "删除请求参数", required = true) @RequestBody DeleteRequest deleteRequest,
+            HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -83,9 +93,11 @@ public class PostController {
      * @param postUpdateRequest
      * @return
      */
+    @Operation(summary = "更新帖子", description = "管理员更新帖子信息")
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Boolean> updatePost(@RequestBody PostUpdateRequest postUpdateRequest) {
+    public BaseResponse<Boolean> updatePost(
+            @Parameter(description = "帖子更新请求参数", required = true) @RequestBody PostUpdateRequest postUpdateRequest) {
         boolean result = postService.updatePost(postUpdateRequest);
         return ResultUtils.success(result);
     }
@@ -96,8 +108,11 @@ public class PostController {
      * @param id
      * @return
      */
+    @Operation(summary = "根据ID获取帖子", description = "根据帖子ID获取帖子详细信息")
     @GetMapping("/get/vo")
-    public BaseResponse<PostVO> getPostVOById(long id, HttpServletRequest request) {
+    public BaseResponse<PostVO> getPostVOById(
+            @Parameter(description = "帖子ID", required = true, example = "1") long id,
+            HttpServletRequest request) {
         if (id <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -114,9 +129,11 @@ public class PostController {
      * @param postQueryRequest
      * @return
      */
+    @Operation(summary = "分页获取帖子列表", description = "管理员分页查询帖子列表，支持多条件筛选")
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Page<Post>> listPostByPage(@RequestBody PostQueryRequest postQueryRequest) {
+    public BaseResponse<Page<Post>> listPostByPage(
+            @Parameter(description = "帖子查询请求参数", required = true) @RequestBody PostQueryRequest postQueryRequest) {
         long current = postQueryRequest.getCurrent();
         long size = postQueryRequest.getPageSize();
         Page<Post> postPage = postService.page(new Page<>(current, size),
@@ -131,8 +148,10 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "分页获取帖子视图列表", description = "分页查询帖子列表，支持多条件筛选")
     @PostMapping("/list/page/vo")
-    public BaseResponse<Page<PostVO>> listPostVOByPage(@RequestBody PostQueryRequest postQueryRequest,
+    public BaseResponse<Page<PostVO>> listPostVOByPage(
+            @Parameter(description = "帖子查询请求参数", required = true) @RequestBody PostQueryRequest postQueryRequest,
             HttpServletRequest request) {
         long current = postQueryRequest.getCurrent();
         long size = postQueryRequest.getPageSize();
@@ -150,8 +169,10 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "分页获取我的帖子列表", description = "分页查询当前登录用户创建的帖子列表")
     @PostMapping("/my/list/page/vo")
-    public BaseResponse<Page<PostVO>> listMyPostVOByPage(@RequestBody PostQueryRequest postQueryRequest,
+    public BaseResponse<Page<PostVO>> listMyPostVOByPage(
+            @Parameter(description = "帖子查询请求参数", required = true) @RequestBody PostQueryRequest postQueryRequest,
             HttpServletRequest request) {
         if (postQueryRequest == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
@@ -176,8 +197,10 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "分页搜索帖子", description = "从Elasticsearch搜索帖子，支持全文检索")
     @PostMapping("/search/page/vo")
-    public BaseResponse<Page<PostVO>> searchPostVOByPage(@RequestBody PostQueryRequest postQueryRequest,
+    public BaseResponse<Page<PostVO>> searchPostVOByPage(
+            @Parameter(description = "帖子查询请求参数", required = true) @RequestBody PostQueryRequest postQueryRequest,
             HttpServletRequest request) {
         long size = postQueryRequest.getPageSize();
         // 限制爬虫
@@ -193,8 +216,11 @@ public class PostController {
      * @param request
      * @return
      */
+    @Operation(summary = "编辑帖子", description = "用户编辑自己创建的帖子")
     @PostMapping("/edit")
-    public BaseResponse<Boolean> editPost(@RequestBody PostEditRequest postEditRequest, HttpServletRequest request) {
+    public BaseResponse<Boolean> editPost(
+            @Parameter(description = "帖子编辑请求参数", required = true) @RequestBody PostEditRequest postEditRequest,
+            HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         boolean result = postService.editPost(postEditRequest, loginUser);
         return ResultUtils.success(result);
