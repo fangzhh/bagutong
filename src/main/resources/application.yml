@@ -21,9 +21,23 @@ spring:
   # todo 需替换配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:5455/bagutong
+#    url: jdbc:mysql://localhost:5455/bagutong
+    url: jdbc:mysql://172.16.19.5:5455/bagutong
     username: root
     password: infini_rag_flow
+    hikari:
+      # 连接池中允许的最大连接数，根据你的应用并发量调整
+      maximum-pool-size: 20
+      # 连接的生命时长（毫秒），超时且未使用的连接将被回收
+      # 建议设置得比数据库的 wait_timeout 短一些，比如 30 分钟
+      max-lifetime: 1800000 # 30 * 60 * 1000
+      # 连接空闲超时时间（毫秒），空闲超过此时间的连接将被释放
+      # 建议设置 10 分钟
+      idle-timeout: 600000 # 10 * 60 * 1000
+      # 连接超时时间（毫秒），从连接池获取连接的超时时间
+      connection-timeout: 30000 # 30秒
+      # 测试连接是否有效的SQL语句
+      connection-test-query: SELECT 1
   # Redis 配置
   # todo 需替换配置，然后取消注释
 #  redis:
