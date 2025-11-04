@@ -322,3 +322,213 @@
 .dark .ant-select-item-option-selected .ant-select-item-option-state {
   color: #60a5fa !important;
 }
+
+/* 深色模式下的输入框 placeholder */
+.dark .ant-input::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+.dark .ant-input-password::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+.dark .ant-input {
+  color: #ffffff !important;
+}
+
+.dark .ant-input-password {
+  color: #ffffff !important;
+}
+
+/* 深色模式下的选择器 placeholder */
+.dark .ant-select-selection-placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+/* 深色模式下的表格头 - 使用更强的选择器 */
+.dark .ant-table-thead > tr > th {
+  color: #9ca3af !important;
+  border-right-color: #9ca3af !important;
+}
+
+.dark .ant-table-thead > tr > th,
+.dark .ant-table-thead > tr > th * {
+  color: #9ca3af !important;
+}
+
+.dark .ant-table-column-title {
+  color: #9ca3af !important;
+}
+
+.dark .ant-table-column-sorter {
+  color: #9ca3af !important;
+}
+
+.dark .ant-table-column-sorter-up,
+.dark .ant-table-column-sorter-down {
+  color: #9ca3af !important;
+}
+
+/* 确保所有表格头文字都是灰色 */
+.dark .ant-table-thead th {
+  color: #9ca3af !important;
+}
+
+.dark .ant-table-thead th span {
+  color: #9ca3af !important;
+}
+
+/* 深色模式下的搜索框样式 */
+.dark .ant-input-search {
+  background-color: transparent !important;
+}
+
+.dark .ant-input-search .ant-input {
+  background-color: #4b5563 !important;
+  border-color: #4b5563 !important;
+  color: #ffffff !important;
+  border-radius: 12px 0 0 12px !important;
+  padding: 10px 16px !important;
+  font-size: 14px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+}
+
+.dark .ant-input-search .ant-input:hover {
+  background-color: #5a6b7a !important;
+  border-color: #5a6b7a !important;
+}
+
+.dark .ant-input-search .ant-input:focus {
+  background-color: #4b5563 !important;
+  border-color: #4b5563 !important;
+  box-shadow: none !important;
+}
+
+.dark .ant-input-search .ant-input::placeholder {
+  color: #9ca3af !important;
+}
+
+/* 隐藏搜索框前缀图标 */
+.dark .ant-input-search .ant-input-prefix {
+  display: none !important;
+}
+
+.dark .ant-input-search-button {
+  background-color: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  border-radius: 0 12px 12px 0 !important;
+  color: #ffffff !important;
+  border: none !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+}
+
+.dark .ant-input-search-button:hover {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+/* 移除搜索框外层背景 */
+.dark .ant-input-search-affix-wrapper {
+  background-color: transparent !important;
+  border: none !important;
+  height: 40px !important;
+}
+
+/* 搜索框容器 */
+.search-input-wrapper {
+  background-color: transparent !important;
+}
+
+.dark .search-input-wrapper {
+  background-color: transparent !important;
+}
+
+.dark .search-input-wrapper .ant-input-search-affix-wrapper {
+  background-color: transparent !important;
+  border: none !important;
+  height: 40px !important;
+}
+
+/* 搜索框按钮图标 */
+.dark .ant-input-search-button .anticon {
+  color: #ffffff !important;
+}
+
+/* 题库信息卡片悬浮状态 */
+.dark .bank-info-card:hover {
+  background-color: #374151 !important;
+}
+
+/* 筛选卡片悬浮状态 */
+.dark .filter-card:hover {
+  background-color: #374151 !important;
+}
+
+/* 题目列表卡片悬浮状态 */
+.dark .question-list-card:hover {
+  background-color: #374151 !important;
+}
+
+/* 深色模式下的选择器样式 */
+.dark .ant-select-selector {
+  background-color: #4b5563 !important;
+  border-color: #6b7280 !important;
+  border-radius: 8px !important;
+}
+
+.dark .ant-select-selector:hover {
+  border-color: #9ca3af !important;
+}
+
+.dark .ant-select-focused .ant-select-selector {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+}
+
+.dark .ant-select-selection-item {
+  color: #ffffff !important;
+}
+
+.dark .ant-select-selection-placeholder {
+  color: #9ca3af !important;
+}
+
+.dark .ant-select-arrow {
+  color: #9ca3af !important;
+}
+
+/* 深色模式下的选择器下拉菜单 */
+.dark .ant-select-dropdown {
+  background-color: #2d3748 !important;
+}
+
+.dark .ant-select-item {
+  color: #e5e7eb !important;
+}
+
+.dark .ant-select-item-option:hover {
+  background-color: #3d4556 !important;
+}
+
+.dark .ant-select-item-option-selected {
+  background-color: #3d4556 !important;
+  color: #60a5fa !important;
+}
+
+/* 深色模式下禁用按钮样式 */
+.dark .ant-btn-default:disabled {
+  color: #ffffff !important;
+  border-color: #6b7280 !important;
+  background-color: #374151 !important;
+}
+
+.dark .ant-btn-default:disabled:hover {
+  color: #ffffff !important;
+  border-color: #6b7280 !important;
+  background-color: #374151 !important;
+}

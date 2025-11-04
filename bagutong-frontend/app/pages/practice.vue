@@ -211,6 +211,25 @@ const handlePrevious = () => {
   @apply hover:bg-green-50 dark:hover:bg-green-900/30 hover:border-green-400 dark:hover:border-green-500;
 }
 
+/* 深色模式下按钮样式 */
+:deep(.dark .ant-btn-default) {
+  color: #ffffff !important;
+  border-color: #4b5563 !important;
+  background-color: transparent !important;
+}
+
+:deep(.dark .ant-btn-default:hover:not(:disabled)) {
+  color: #ffffff !important;
+  border-color: #6b7280 !important;
+  background-color: #374151 !important;
+}
+
+:deep(.dark .ant-btn-default:disabled) {
+  color: #ffffff !important;
+  border-color: #6b7280 !important;
+  background-color: #374151 !important;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

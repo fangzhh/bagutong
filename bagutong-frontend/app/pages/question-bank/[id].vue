@@ -57,7 +57,7 @@
             </div>
             <!-- 题库信息 -->
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-400 mb-2">
                 {{ bankInfo.title }}
               </h1>
               <p class="text-gray-600 dark:text-gray-400 text-lg mb-4">
@@ -67,15 +67,15 @@
               <div class="flex items-center space-x-6 text-sm">
                 <div class="flex items-center space-x-2">
                   <FileTextOutlined class="text-blue-500" />
-                  <span class="text-gray-700 dark:text-gray-300">{{ bankInfo.questionCount }} 道题目</span>
+                  <span class="text-gray-700 dark:text-gray-400">{{ bankInfo.questionCount }} 道题目</span>
                 </div>
                 <div class="flex items-center space-x-2">
                   <ClockCircleOutlined class="text-green-500" />
-                  <span class="text-gray-700 dark:text-gray-300">预计 {{ bankInfo.estimatedTime }} 小时</span>
+                  <span class="text-gray-700 dark:text-gray-400">预计 {{ bankInfo.estimatedTime }} 小时</span>
                 </div>
                 <div class="flex items-center space-x-2">
                   <CheckCircleOutlined class="text-purple-500" />
-                  <span class="text-gray-700 dark:text-gray-300">完成率 {{ bankInfo.completionRate }}%</span>
+                  <span class="text-gray-700 dark:text-gray-400">完成率 {{ bankInfo.completionRate }}%</span>
                 </div>
               </div>
             </div>
@@ -85,7 +85,7 @@
         <!-- 进度条 -->
         <div class="progress-section">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">整体进度</span>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-400">整体进度</span>
             <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">{{ bankInfo.completionRate }}%</span>
           </div>
           <a-progress
@@ -109,7 +109,7 @@
             v-model:value="searchKeyword"
             placeholder="搜索题目关键词..."
             size="large"
-            class="col-span-1 md:col-span-2"
+            class="col-span-1 md:col-span-2 search-input-wrapper"
             @search="handleSearch"
           />
 
@@ -544,8 +544,16 @@ onMounted(() => {
 }
 
 .question-title-link {
-  @apply text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400;
+  @apply text-gray-900 hover:text-blue-600;
   @apply font-medium cursor-pointer transition-colors duration-200;
+}
+
+.dark .question-title-link {
+  color: #9ca3af !important;
+}
+
+.dark .question-title-link:hover {
+  color: #60a5fa !important;
 }
 
 /* 难度标签 */
@@ -571,8 +579,11 @@ onMounted(() => {
 
 /* 类型标签 */
 .type-tag {
-  @apply bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300;
-  @apply border-0;
+  @apply bg-gray-100 dark:bg-gray-700 text-gray-700 border-0;
+}
+
+.dark .type-tag {
+  color: #9ca3af !important;
 }
 
 /* 进度单元格 */
@@ -581,7 +592,11 @@ onMounted(() => {
 }
 
 .progress-text {
-  @apply text-sm font-medium text-gray-600 dark:text-gray-300 min-w-[3rem];
+  @apply text-sm font-medium text-gray-600 min-w-[3rem];
+}
+
+.dark .progress-text {
+  color: #9ca3af !important;
 }
 
 /* 进度条样式 */
@@ -619,20 +634,26 @@ onMounted(() => {
 /* 表格样式优化 */
 :deep(.ant-table) {
   @apply bg-white dark:bg-gray-800;
-  @apply text-gray-900 dark:text-gray-100;
+}
+
+.dark :deep(.ant-table) {
+  color: #9ca3af !important;
 }
 
 :deep(.ant-table-thead > tr > th) {
   @apply bg-gray-100 dark:bg-gray-700/50;
-  @apply text-gray-900 dark:text-gray-100;
   @apply font-semibold;
   @apply border-gray-200 dark:border-gray-600;
+  color: #000000 !important;
 }
 
 :deep(.ant-table-tbody > tr > td) {
   @apply bg-white dark:bg-gray-800;
-  @apply text-gray-900 dark:text-gray-100;
-  @apply border-b-4 border-gray-200 dark:border-gray-600;
+  @apply border-b-4 border-gray-200 dark:border-gray-500 !important;
+}
+
+.dark :deep(.ant-table-tbody > tr > td) {
+  color: #9ca3af !important;
 }
 
 :deep(.ant-table-tbody > tr:hover > td) {
@@ -642,7 +663,7 @@ onMounted(() => {
 
 .dark :deep(.ant-table-tbody > tr:hover > td) {
   background-color: #4a5568 !important;
-  border-bottom-color: #4a5568 !important;
+  border-bottom-color: #9ca3af !important;
 }
 
 :deep(.ant-table-tbody > tr:hover .question-title-link) {
@@ -682,7 +703,7 @@ onMounted(() => {
 }
 
 :deep(.ant-pagination-item a) {
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400;
 }
 
 :deep(.ant-pagination-item-active) {
@@ -706,12 +727,12 @@ onMounted(() => {
 :deep(.ant-pagination-next),
 :deep(.ant-pagination-jump-prev),
 :deep(.ant-pagination-jump-next) {
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400;
 }
 
 :deep(.ant-pagination-prev button),
 :deep(.ant-pagination-next button) {
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400;
   @apply bg-white dark:bg-gray-700;
   @apply border-gray-300 dark:border-gray-600;
 }
@@ -721,24 +742,24 @@ onMounted(() => {
 }
 
 :deep(.ant-pagination-options) {
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400;
 }
 
 :deep(.ant-pagination-total-text) {
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400;
 }
 
 :deep(.ant-pagination-options .ant-select-selector) {
   @apply bg-white dark:bg-gray-700;
   @apply border-gray-300 dark:border-gray-600;
-  @apply text-gray-700 dark:text-gray-200;
+  @apply text-gray-700 dark:text-gray-400 !important;
 }
 
 /* 输入框和选择器样式 */
 :deep(.ant-input) {
   @apply bg-white dark:bg-gray-700;
   @apply border-gray-300 dark:border-gray-600;
-  @apply text-gray-900 dark:text-gray-100;
+  @apply text-gray-900 dark:text-gray-400 !important;
 }
 
 :deep(.ant-input:focus) {
@@ -786,7 +807,7 @@ onMounted(() => {
 
 /* 选择器样式 - 重点优化部分 */
 :deep(.ant-select) {
-  @apply text-gray-900 dark:text-gray-100;
+  @apply text-gray-900 dark:text-gray-400 !important;
 }
 
 /* 选择器主体 */
@@ -805,16 +826,16 @@ onMounted(() => {
 /* 选择器中的文本 */
 :deep(.ant-select-selection-item),
 :deep(.ant-select-selection-placeholder) {
-  @apply text-gray-900 dark:text-gray-100;
+  @apply text-gray-900 dark:text-gray-400 !important;
 }
 
 :deep(.ant-select-selection-placeholder) {
-  @apply text-gray-400 dark:text-gray-500;
+  @apply text-gray-400 dark:text-gray-400 !important;
 }
 
 /* 下拉箭头 */
 :deep(.ant-select-arrow) {
-  @apply text-gray-400 dark:text-gray-500;
+  @apply text-gray-400 dark:text-gray-400 !important;
 }
 
 /* 下拉菜单容器 - 关键修改 */
@@ -826,13 +847,13 @@ onMounted(() => {
 
 /* 下拉菜单项文字颜色 */
 :deep(.ant-select-item) {
-  @apply text-gray-900 dark:text-gray-300 !important;
+  @apply text-gray-900 dark:text-gray-400 !important;
 }
 
 /* 下拉菜单项悬浮状态 */
 :deep(.ant-select-item-option-active) {
   @apply bg-gray-100 dark:bg-gray-600 !important;
-  @apply text-gray-900 dark:text-gray-200 !important;
+  @apply text-gray-900 dark:text-gray-400 !important;
 }
 
 /* 下拉菜单项选中状态 */
@@ -849,7 +870,7 @@ onMounted(() => {
 /* 下拉菜单项 */
 :deep(.ant-select-item-option) {
   @apply bg-white dark:bg-gray-700 !important;
-  @apply text-gray-900 dark:text-gray-100 !important;
+  @apply text-gray-900 dark:text-gray-400 !important;
   @apply transition-colors duration-150 !important;
 }
 
@@ -875,7 +896,7 @@ onMounted(() => {
 }
 
 :deep(.ant-btn-text) {
-  @apply text-gray-700 dark:text-gray-300;
+  @apply text-gray-700 dark:text-gray-400 !important;
 }
 
 :deep(.ant-btn-text:hover) {
@@ -907,5 +928,16 @@ onMounted(() => {
   .question-list-card {
     @apply p-4;
   }
+}
+</style>
+
+<style>
+/* 全局样式 - 深色模式表格头颜色 */
+.dark .ant-table-thead > tr > th {
+  color: #9ca3af !important;
+}
+
+.dark .ant-table-thead > tr > th span {
+  color: #9ca3af !important;
 }
 </style>

@@ -8,19 +8,15 @@
       </div>
 
       <!-- 筛选和搜索 -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 mb-8 transition-colors duration-300">
+      <div class="bg-transparent dark:bg-transparent rounded-2xl shadow-sm p-6 mb-8 transition-colors duration-300">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <a-input-search
             v-model:value="searchKeyword"
             placeholder="搜索题目..."
             size="large"
-            class="col-span-2"
+            class="col-span-2 search-input-wrapper"
             @search="handleSearch"
-          >
-            <template #prefix>
-              <SearchOutlined />
-            </template>
-          </a-input-search>
+          ></a-input-search>
 
           <a-select
             v-model:value="selectedCategory"
@@ -202,6 +198,7 @@ const handleBankClick = (bank: any) => {
 }
 
 .dark .bank-card:hover {
+  background-color: #374151 !important;
   @apply dark:border-gray-500;
 }
 
