@@ -6,46 +6,24 @@ import type { UserVO } from '~/api/user'
 import { getCurrentUser, userLogin, userLogout } from '~/api/user'
 import type { UserLoginRequest } from '~/api/user'
 
-// 是否启用模拟模式（不需要后端）
-const MOCK_MODE = true
-
-// 模拟用户数据
-const MOCK_USERS = [
-  {
-    id: 1,
-    userName: 'test',
-    userPassword: '12345678',
-    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=test',
-    userProfile: '这是一个测试用户',
-    userRole: 'user',
-    createTime: '2024-01-01',
-  },
-  {
-    id: 2,
-    userName: 'admin',
-    userPassword: '12345678',
-    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin',
-    userProfile: '管理员账号',
-    userRole: 'admin',
-    createTime: '2024-01-01',
-  },
-]
-
 /**
  * 用户状态
  */
 export const useUser = () => {
-  // 当前登录用户
+  // 当前登录用户 - 初始化时从本地存储读取
   const currentUser = useState<UserVO | null>('currentUser', () => {
-    // 从 localStorage 恢复登录状态
-    if (import.meta.client && MOCK_MODE) {
-      const savedUser = localStorage.getItem('mockUser')
-      if (savedUser) {
-        try {
-          return JSON.parse(savedUser)
-        } catch (e) {
-          return null
+    // 只在客户端尝试从本地存储读取
+    if (import.meta.client) {
+      try {
+        const userStr = localStorage.getItem('currentUser')
+        if (userStr) {
+          const user = JSON.parse(userStr) as UserVO
+          console.log('✅ 从本地加载用户数据:', user)
+          return user
         }
+      } catch (error) {
+        console.error('从本地加载用户数据失败:', error)
+        localStorage.removeItem('currentUser')
       }
     }
     return null
@@ -58,30 +36,37 @@ export const useUser = () => {
   const isAdmin = computed(() => currentUser.value?.userRole === 'admin')
 
   /**
+   * 从本地存储加载用户信息（手动刷新用）
+   */
+  const loadUserFromLocal = () => {
+    if (import.meta.client) {
+      try {
+        const userStr = localStorage.getItem('currentUser')
+        if (userStr) {
+          currentUser.value = JSON.parse(userStr) as UserVO
+          console.log('✅ 从本地加载用户数据:', currentUser.value)
+        }
+      } catch (error) {
+        console.error('从本地加载用户数据失败:', error)
+        localStorage.removeItem('currentUser')
+      }
+    }
+  }
+
+  /**
    * 获取当前登录用户信息
    */
   const fetchCurrentUser = async () => {
-    if (MOCK_MODE) {
-      // 模拟模式：从 localStorage 读取
-      if (import.meta.client) {
-        const savedUser = localStorage.getItem('mockUser')
-        if (savedUser) {
-          try {
-            currentUser.value = JSON.parse(savedUser)
-            return currentUser.value
-          } catch (e) {
-            console.error('解析用户信息失败:', e)
-          }
-        }
-      }
-      return null
-    }
-
-    // 真实模式：调用后端 API
     try {
       const res = await getCurrentUser()
       if (res.code === 0 && res.data) {
         currentUser.value = res.data
+        
+        // 保存到本地存储
+        if (import.meta.client) {
+          localStorage.setItem('currentUser', JSON.stringify(res.data))
+        }
+        
         return res.data
       }
     } catch (error) {
@@ -95,97 +80,59 @@ export const useUser = () => {
    * 登录
    */
   const login = async (loginForm: UserLoginRequest) => {
-    if (MOCK_MODE) {
-      // 模拟模式：验证账号密码
-      console.log('🔧 模拟登录模式')
-      console.log('账号:', loginForm.userAccount)
-
-      const user = MOCK_USERS.find(
-        u => u.userName === loginForm.userAccount && u.userPassword === loginForm.userPassword
-      )
-
-      if (user) {
-        // 登录成功
-        const { userPassword, ...userInfo } = user
-        currentUser.value = userInfo as UserVO
-
-        // 保存到 localStorage
-        if (import.meta.client) {
-          localStorage.setItem('mockUser', JSON.stringify(userInfo))
-          localStorage.setItem('mockToken', 'mock-token-' + Date.now())
-        }
-
-        console.log('✅ 登录成功:', userInfo)
-
-        // 显示成功消息
-        if (import.meta.client) {
-          const { message } = await import('ant-design-vue')
-          message.success('登录成功')
-        }
-
-        return true
-      } else {
-        // 登录失败
-        console.log('❌ 登录失败：账号或密码错误')
-
-        // 显示错误消息
-        if (import.meta.client) {
-          const { message } = await import('ant-design-vue')
-          message.error('账号或密码错误')
-        }
-
-        return false
-      }
-    }
-
-    // 真实模式：调用后端 API
     try {
       const res = await userLogin(loginForm)
+      
       if (res.code === 0 && res.data) {
         currentUser.value = res.data
+        
+        if (import.meta.client) {
+          console.log('✅ 登录成功:', res.data)
+          
+          // 将用户数据保存到本地存储
+          localStorage.setItem('currentUser', JSON.stringify(res.data))
+          console.log('✅ 用户数据已保存到本地')
+        }
+        
         return true
       }
+      
+      return false
     } catch (error) {
       console.error('登录失败:', error)
+      
+      // API 调用已经在 request.ts 中显示了错误消息
+      // 这里只是额外的错误处理
+      if (import.meta.client && !(error instanceof Error)) {
+        const { message } = await import('ant-design-vue')
+        message.error('登录失败，请稍后重试')
+      }
+      
+      return false
     }
-    return false
   }
 
   /**
    * 退出登录
    */
   const logout = async () => {
-    if (MOCK_MODE) {
-      // 模拟模式：清除本地数据
-      console.log('🔧 模拟退出登录')
-      currentUser.value = null
-
-      if (import.meta.client) {
-        localStorage.removeItem('mockUser')
-        localStorage.removeItem('mockToken')
-
-        const { message } = await import('ant-design-vue')
-        message.success('已退出登录')
-      }
-
-      // 跳转到首页
-      navigateTo('/')
-      return true
-    }
-
-    // 真实模式：调用后端 API
     try {
       await userLogout()
       currentUser.value = null
-      // 清除 token
-      useCookie('token').value = null
+      
+      // 清除本地存储的用户数据
+      if (import.meta.client) {
+        localStorage.removeItem('currentUser')
+        console.log('✅ 已清除本地用户数据')
+      }
+      
       // 跳转到首页
       navigateTo('/')
       return true
     } catch (error) {
       console.error('退出登录失败:', error)
+      return false
     }
-    return false
   }
 
   /**
@@ -193,10 +140,10 @@ export const useUser = () => {
    */
   const updateUser = (user: UserVO) => {
     currentUser.value = user
-
-    // 模拟模式：同步到 localStorage
-    if (MOCK_MODE && import.meta.client) {
-      localStorage.setItem('mockUser', JSON.stringify(user))
+    
+    // 同步更新本地存储
+    if (import.meta.client) {
+      localStorage.setItem('currentUser', JSON.stringify(user))
     }
   }
 
@@ -204,10 +151,10 @@ export const useUser = () => {
     currentUser,
     isLogin,
     isAdmin,
+    loadUserFromLocal,
     fetchCurrentUser,
     login,
     logout,
     updateUser,
   }
 }
-

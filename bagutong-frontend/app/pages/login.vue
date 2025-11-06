@@ -396,12 +396,8 @@ const handlePasswordLogin = async () => {
       await nextTick()
       console.log('🔵 状态已更新，开始跳转...')
 
-      // 使用 window.location.href 强制刷新页面
-      if (import.meta.client) {
-        window.location.href = redirect
-      } else {
-        navigateTo(redirect)
-      }
+      // 使用客户端路由跳转（不会触发页面刷新）
+      await navigateTo(redirect)
     } else {
       console.log('❌ 登录失败')
       // 模拟模式下，login 函数已经显示了错误消息

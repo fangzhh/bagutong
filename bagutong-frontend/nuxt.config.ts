@@ -58,5 +58,16 @@ export default defineNuxtConfig({
       appTitle: process.env.NUXT_PUBLIC_APP_TITLE || '八股通',
       enableMock: process.env.NUXT_PUBLIC_ENABLE_MOCK === 'true',
     }
+  },
+
+  // 开发环境代理配置，解决跨域 Cookie 问题
+  nitro: {
+    devProxy: {
+      '/api': {
+        target: 'http://172.16.19.4:8101/api',
+        changeOrigin: true,
+        prependPath: true,
+      }
+    }
   }
 })
