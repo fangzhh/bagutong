@@ -1,7 +1,11 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+  <div
+    class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 transition-colors duration-300"
+  >
     <!-- 顶部导航栏 -->
-    <header class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
+    <header
+      class="sticky top-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300"
+    >
       <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
           <!-- Logo 和网站名称 -->
@@ -20,7 +24,9 @@
             <NuxtLink
               to="/question-bank"
               class="nav-link"
-              :class="{ 'nav-link-active': $route.path.startsWith('/question-bank') }"
+              :class="{
+                'nav-link-active': $route.path.startsWith('/question-bank'),
+              }"
             >
               <DatabaseOutlined class="mr-1" />
               题库
@@ -28,7 +34,9 @@
             <NuxtLink
               to="/practice"
               class="nav-link"
-              :class="{ 'nav-link-active': $route.path.startsWith('/practice') }"
+              :class="{
+                'nav-link-active': $route.path.startsWith('/practice'),
+              }"
             >
               <ReadOutlined class="mr-1" />
               背题
@@ -39,12 +47,16 @@
           <div class="flex items-center space-x-4">
             <!-- 深色模式切换 -->
             <button
+              class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-center"
+              :title="
+                colorMode.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'
+              "
               @click="toggleDarkMode"
-              class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              :title="colorMode.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
             >
               <Icon
-                :name="colorMode.value === 'dark' ? 'ph:sun-bold' : 'ph:moon-bold'"
+                :name="
+                  colorMode.value === 'dark' ? 'ph:sun-bold' : 'ph:moon-bold'
+                "
                 class="text-xl text-gray-600 dark:text-gray-300"
               />
             </button>
@@ -73,7 +85,9 @@
                       <UserOutlined />
                     </template>
                   </a-avatar>
-                  <span class="ml-2 hidden md:inline">{{ currentUser?.userName || '用户' }}</span>
+                  <span class="ml-2 hidden md:inline">{{
+                    currentUser?.userName || "用户"
+                  }}</span>
                 </div>
                 <template #overlay>
                   <a-menu>
@@ -94,10 +108,7 @@
 
           <!-- 移动端菜单按钮 -->
           <div class="md:hidden">
-            <a-button
-              type="text"
-              @click="mobileMenuOpen = !mobileMenuOpen"
-            >
+            <a-button type="text" @click="mobileMenuOpen = !mobileMenuOpen">
               <MenuOutlined v-if="!mobileMenuOpen" />
               <CloseOutlined v-else />
             </a-button>
@@ -143,12 +154,18 @@
     </main>
 
     <!-- 底部 -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto transition-colors duration-300">
+    <footer
+      class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto transition-colors duration-300"
+    >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div v-auto-animate class="grid grid-cols-1 md:grid-cols-4 gap-8">
           <!-- 关于 -->
           <div>
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">关于</h3>
+            <h3
+              class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
+            >
+              关于
+            </h3>
             <ul class="space-y-2">
               <li>
                 <a href="#" class="footer-link">关于我们</a>
@@ -164,7 +181,11 @@
 
           <!-- 联系我们 -->
           <div>
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">联系我们</h3>
+            <h3
+              class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
+            >
+              联系我们
+            </h3>
             <ul class="space-y-2">
               <li>
                 <a href="#" class="footer-link">
@@ -189,7 +210,11 @@
 
           <!-- 友情链接 -->
           <div>
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">友情链接</h3>
+            <h3
+              class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
+            >
+              友情链接
+            </h3>
             <ul class="space-y-2">
               <li>
                 <a href="#" class="footer-link">编程导航</a>
@@ -205,22 +230,39 @@
 
           <!-- 二维码 -->
           <div>
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">关注我们</h3>
-            <div class="bg-gray-100 dark:bg-gray-700 w-32 h-32 rounded-lg flex items-center justify-center transition-colors duration-300">
-              <QrcodeOutlined class="text-4xl text-gray-400 dark:text-gray-500" />
+            <h3
+              class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
+            >
+              关注我们
+            </h3>
+            <div
+              class="bg-gray-100 dark:bg-gray-700 w-32 h-32 rounded-lg flex items-center justify-center transition-colors duration-300"
+            >
+              <QrcodeOutlined
+                class="text-4xl text-gray-400 dark:text-gray-500"
+              />
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">扫码关注公众号</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              扫码关注公众号
+            </p>
           </div>
         </div>
 
         <!-- 底部版权信息 -->
         <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-          <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+          <div
+            class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0"
+          >
             <div class="text-sm text-gray-500 dark:text-gray-400">
               © 2025 八股通. All rights reserved.
             </div>
-            <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-              <a href="#" class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+            <div
+              class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400"
+            >
+              <a
+                href="#"
+                class="hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+              >
                 <SafetyOutlined class="mr-1" />
                 网络备案号：京ICP备XXXXXXXX号
               </a>
@@ -233,7 +275,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 import {
   HomeOutlined,
   DatabaseOutlined,
@@ -248,36 +290,36 @@ import {
   SafetyOutlined,
   SettingOutlined,
   LogoutOutlined,
-} from '@ant-design/icons-vue'
-import { vAutoAnimate } from '@formkit/auto-animate/vue'
+} from "@ant-design/icons-vue";
+import { vAutoAnimate } from "@formkit/auto-animate/vue";
 
-const mobileMenuOpen = ref(false)
-const { currentUser, isLogin, logout } = useUser()
-const colorMode = useColorMode()
+const mobileMenuOpen = ref(false);
+const { currentUser, isLogin, logout } = useUser();
+const colorMode = useColorMode();
 
 // 监听登录状态变化
 watch(isLogin, (newValue) => {
-  console.log('登录状态变化:', newValue)
-  console.log('当前用户:', currentUser.value)
-})
+  console.log("登录状态变化:", newValue);
+  console.log("当前用户:", currentUser.value);
+});
 
 // 切换深色模式
 const toggleDarkMode = () => {
-  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
-}
+  colorMode.preference = colorMode.value === "dark" ? "light" : "dark";
+};
 
 // 退出登录
 const handleLogout = async () => {
-  await logout()
-}
+  await logout();
+};
 
 // 页面加载时获取用户信息
 onMounted(async () => {
-  const { fetchCurrentUser } = useUser()
-  await fetchCurrentUser()
-  console.log('页面加载完成，登录状态:', isLogin.value)
-  console.log('当前用户:', currentUser.value)
-})
+  const { fetchCurrentUser } = useUser();
+  await fetchCurrentUser();
+  console.log("页面加载完成，登录状态:", isLogin.value);
+  console.log("当前用户:", currentUser.value);
+});
 </script>
 
 <style scoped>
@@ -333,4 +375,3 @@ onMounted(async () => {
   align-items: center;
 }
 </style>
-

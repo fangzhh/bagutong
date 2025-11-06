@@ -61,19 +61,17 @@ const ERROR_MESSAGE_MAP: Record<number, string> = {
  */
 const request = $fetch.create({
   // 动态获取 baseURL
-  baseURL: import.meta.dev ? 'http://localhost:8101/api' : '/api',
+  // 开发环境使用代理，避免跨域 Cookie 问题
+  baseURL: '/api',
+
+  // 允许携带 cookie（重要：后端使用 session-cookie 认证）
+  credentials: 'include',
 
   // 请求拦截器
   onRequest({ options }) {
     // 添加请求头
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-    }
-
-    // 添加 token（如果需要）
-    const token = useCookie('token').value
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
     }
 
     options.headers = {
@@ -143,8 +141,10 @@ function handleErrorResponse(data: BaseResponse, options: RequestOptions) {
 
   // 未登录错误，跳转到登录页
   if (data.code === ErrorCode.NOT_LOGIN_ERROR) {
-    // 清除 token
-    useCookie('token').value = null
+    // 清除本地用户数据
+    if (import.meta.client) {
+      localStorage.removeItem('currentUser')
+    }
     // 跳转到登录页
     navigateTo('/login')
   }
@@ -265,8 +265,9 @@ export async function download(
     const response = await $fetch(url, {
       method: 'GET',
       params,
-      baseURL: getBaseURL(),
+      baseURL: '/api',
       responseType: 'blob',
+      credentials: 'include',
     })
 
     // 创建下载链接
