@@ -63,8 +63,8 @@
               <p class="text-gray-600 dark:text-gray-400 text-lg mb-4">
                 {{ bankInfo.description }}
               </p>
-              <!-- 统计数据 -->
-              <div class="flex items-center space-x-6 text-sm">
+              <!-- 统计数据和标签 -->
+              <div class="flex items-center flex-wrap gap-4 text-sm">
                 <div class="flex items-center space-x-2">
                   <FileTextOutlined class="text-blue-500" />
                   <span class="text-gray-700 dark:text-gray-400">{{ bankInfo.questionCount }} 道题目</span>
@@ -76,6 +76,19 @@
                 <div class="flex items-center space-x-2">
                   <CheckCircleOutlined class="text-purple-500" />
                   <span class="text-gray-700 dark:text-gray-400">完成率 {{ bankInfo.completionRate }}%</span>
+                </div>
+                <!-- 题库标签 -->
+                <div class="flex items-center gap-2">
+                  <template v-if="bankInfo.tags && bankInfo.tags.length > 0">
+                    <a-tag
+                      v-for="tag in bankInfo.tags"
+                      :key="tag"
+                      class="detail-bank-tag"
+                    >
+                      {{ tag }}
+                    </a-tag>
+                  </template>
+                  <a-tag v-else class="detail-bank-tag">默认</a-tag>
                 </div>
               </div>
             </div>
@@ -152,7 +165,7 @@
         <a-table
           :columns="columns"
           :data-source="filteredQuestions"
-          :pagination="pagination"
+          :pagination="{ ...pagination, total: filteredTotal }"
           :loading="loading"
           :scroll="{ x: 800 }"
           @change="handleTableChange"
@@ -246,12 +259,13 @@ import {
   CloudOutlined,
 } from '@ant-design/icons-vue'
 import type { TableProps } from 'ant-design-vue'
+import { getQuestionBankById, listQuestionBankQuestionByPage, type QuestionBankVO, type QuestionVO } from '~/api/question'
 
 const route = useRoute()
 const router = useRouter()
 
-// 获取题库ID
-const bankId = computed(() => route.params.id)
+// 获取题库ID（保持字符串类型，避免大整数精度丢失）
+const bankId = computed(() => String(route.params.id))
 
 // 加载状态
 const loading = ref(false)
@@ -295,7 +309,7 @@ const columns = [
     title: '难度',
     dataIndex: 'difficulty',
     key: 'difficulty',
-    width: '10%',
+    width: '12%',
   },
   {
     title: '类型',
@@ -312,43 +326,75 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    width: '20%',
+    width: '18%',
   },
 ]
 
-// 模拟题目数据
-const questions = ref([
-  { id: 1, title: 'Java 中的多态是什么？请举例说明', difficulty: 'medium', type: '简答题', progress: 100 },
-  { id: 2, title: 'HashMap 的底层实现原理', difficulty: 'hard', type: '简答题', progress: 60 },
-  { id: 3, title: 'String、StringBuilder 和 StringBuffer 的区别', difficulty: 'easy', type: '选择题', progress: 100 },
-  { id: 4, title: 'ArrayList 和 LinkedList 的区别', difficulty: 'easy', type: '选择题', progress: 0 },
-  { id: 5, title: 'Java 中的线程池有哪些？如何使用？', difficulty: 'hard', type: '简答题', progress: 30 },
-  { id: 6, title: 'synchronized 和 Lock 的区别', difficulty: 'medium', type: '简答题', progress: 80 },
-  { id: 7, title: 'JVM 内存模型是什么？', difficulty: 'hard', type: '简答题', progress: 0 },
-  { id: 8, title: 'Java 垃圾回收机制', difficulty: 'medium', type: '简答题', progress: 50 },
-  { id: 9, title: 'final、finally、finalize 的区别', difficulty: 'easy', type: '选择题', progress: 100 },
-  { id: 10, title: 'Java 中的反射机制', difficulty: 'medium', type: '简答题', progress: 20 },
-])
+// 题目数据
+const questions = ref<QuestionVO[]>([])
 
-// 过滤后的题目列表
+// 加载题目列表（一次性加载所有数据，前端进行过滤和分页）
+const loadQuestions = async () => {
+  loading.value = true
+  try {
+    const requestParams = {
+      current: 1,
+      pageSize: 20, // 后端可能有分页限制
+    }
+    
+    console.log('题目列表请求参数:', requestParams)
+    
+    const res = await listQuestionBankQuestionByPage(bankId.value, requestParams)
+
+    console.log('题库ID:', bankId.value, '题目列表 API 响应:', res)
+
+    if (res.code === 0 && res.data) {
+      console.log('题目原始数据:', res.data.records)
+      questions.value = res.data.records || []
+      
+      // 更新题库的题目数量
+      if (bankInfo.value) {
+        bankInfo.value.questionCount = questions.value.length
+      }
+    }
+  } catch (error) {
+    console.error('加载题目列表失败:', error)
+    questions.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+// 过滤后的题目列表（添加进度等UI属性，并在前端进行搜索和筛选）
 const filteredQuestions = computed(() => {
   let result = questions.value
 
-  // 关键词搜索
+  // 前端搜索过滤（因为后端不支持搜索参数）
   if (searchKeyword.value) {
-    result = result.filter(q =>
-      q.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
+    const keyword = searchKeyword.value.toLowerCase()
+    result = result.filter(q => 
+      q.title?.toLowerCase().includes(keyword) ||
+      q.content?.toLowerCase().includes(keyword)
     )
   }
 
   // 难度筛选
   if (selectedDifficulty.value) {
-    result = result.filter(q => q.difficulty === selectedDifficulty.value)
+    result = result.filter(q => (q.difficulty || 'medium') === selectedDifficulty.value)
   }
 
-  // 状态筛选
+  // 添加 UI 属性
+  const mappedResult = result.map(q => ({
+    ...q,
+    // 确保 difficulty 有默认值
+    difficulty: q.difficulty || 'medium',
+    type: getQuestionType(q.category),
+    progress: 0, // 可以从后端获取用户的答题进度
+  }))
+
+  // 状态筛选（基于 progress）
   if (selectedStatus.value) {
-    result = result.filter(q => {
+    return mappedResult.filter(q => {
       if (selectedStatus.value === 'not-started') return q.progress === 0
       if (selectedStatus.value === 'in-progress') return q.progress > 0 && q.progress < 100
       if (selectedStatus.value === 'completed') return q.progress === 100
@@ -356,9 +402,20 @@ const filteredQuestions = computed(() => {
     })
   }
 
-  pagination.value.total = result.length
-  return result
+  return mappedResult
 })
+
+// 过滤后的题目总数（用于分页显示）
+const filteredTotal = computed(() => filteredQuestions.value.length)
+
+// 根据分类获取题目类型
+const getQuestionType = (category?: string): string => {
+  if (!category) return '简答题'
+  if (category.includes('选择')) return '选择题'
+  if (category.includes('填空')) return '填空题'
+  if (category.includes('编程') || category.includes('算法')) return '编程题'
+  return '简答题'
+}
 
 // 返回上一页
 const handleBack = () => {
@@ -376,26 +433,33 @@ const handleStartPractice = () => {
   router.push(`/practice?bankId=${bankId.value}`)
 }
 
-// 搜索
+// 搜索（前端过滤，不需要调用 API）
 const handleSearch = (value: string) => {
-  console.log('搜索:', value)
+  console.log('搜索关键词:', value, '当前 searchKeyword:', searchKeyword.value)
+  // 由于后端不支持搜索，使用前端过滤
+  // filteredQuestions 是计算属性，会自动根据 searchKeyword 过滤
+  // 不需要调用 loadQuestions()
 }
 
-// 筛选
+// 筛选（前端过滤，不需要调用 API）
 const handleFilter = () => {
-  console.log('筛选条件变化')
+  // 由于后端不支持筛选，使用前端过滤
+  // filteredQuestions 是计算属性，会自动根据筛选条件过滤
+  // 重置分页到第一页
+  pagination.value.current = 1
 }
 
-// 表格变化
+// 表格变化（前端分页，不需要重新加载数据）
 const handleTableChange: TableProps['onChange'] = (pag) => {
   pagination.value.current = pag.current || 1
   pagination.value.pageSize = pag.pageSize || 10
+  // 前端分页，不需要调用 loadQuestions()
 }
 
 // 点击题目
 const handleQuestionClick = (record: any) => {
   console.log('查看题目:', record)
-  router.push(`/question/${record.id}`)
+  router.push(`/questions/${record.id}`)
 }
 
 // 练习题目
@@ -415,13 +479,14 @@ const getDifficultyColor = (difficulty: string) => {
 }
 
 // 获取难度文本
-const getDifficultyText = (difficulty: string) => {
+const getDifficultyText = (difficulty?: string) => {
+  if (!difficulty) return '中等'
   const texts: Record<string, string> = {
     easy: '简单',
     medium: '中等',
     hard: '困难',
   }
-  return texts[difficulty] || difficulty
+  return texts[difficulty] || '中等'
 }
 
 // 获取进度颜色
@@ -432,48 +497,83 @@ const getProgressColor = (progress: number) => {
   return '#10B981'
 }
 
+// 根据标题匹配图标
+const getIconByTitle = (title: string) => {
+  if (title.includes('Java') || title.includes('java')) return CodeOutlined
+  if (title.includes('前端') || title.includes('HTML') || title.includes('JavaScript')) return Html5Outlined
+  if (title.includes('数据库') || title.includes('MySQL') || title.includes('Redis')) return DatabaseOutlined
+  if (title.includes('算法') || title.includes('数据结构')) return FunctionOutlined
+  if (title.includes('Spring') || title.includes('Cloud')) return CloudOutlined
+  return CodeOutlined
+}
+
+// 根据标题匹配颜色
+const getColorByTitle = (title: string) => {
+  if (title.includes('Java') || title.includes('java'))
+    return 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+  if (title.includes('前端') || title.includes('HTML') || title.includes('JavaScript'))
+    return 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400'
+  if (title.includes('数据库') || title.includes('MySQL') || title.includes('Redis'))
+    return 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
+  if (title.includes('算法') || title.includes('数据结构'))
+    return 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'
+  if (title.includes('Spring') || title.includes('Cloud'))
+    return 'bg-cyan-100 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400'
+  return 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+}
+
 // 根据题库ID加载数据
 const loadBankData = async () => {
   loading.value = true
+  
+  console.log('正在加载题库，ID:', bankId.value)
+  
   try {
-    // 模拟数据加载
-    await new Promise(resolve => setTimeout(resolve, 500))
+    const res = await getQuestionBankById(bankId.value)
+    
+    console.log('题库详情 API 响应:', res)
 
-    // 根据不同的题库ID设置不同的信息
-    const bankData: Record<string, any> = {
-      '1': {
-        id: 1,
-        title: 'Java 核心面试题',
-        description: '涵盖 Java 基础、集合、并发、JVM 等核心知识点',
-        questionCount: 500,
-        estimatedTime: 25,
-        completionRate: 35,
+    if (res.code === 0 && res.data) {
+      const data = res.data
+      
+      bankInfo.value = {
+        ...data,
+        estimatedTime: Math.ceil((data.questionCount || 0) / 20),
+        completionRate: 0,
+        icon: getIconByTitle(data.title || ''),
+        color: getColorByTitle(data.title || ''),
+      }
+
+      // 加载题目列表
+      await loadQuestions()
+    } else {
+      // API 返回错误（如 40400）
+      console.error('获取题库失败:', res.message || '未知错误')
+      // 设置空状态
+      bankInfo.value = {
+        id: bankId.value,
+        title: '题库不存在',
+        description: '该题库可能已被删除或ID无效',
+        questionCount: 0,
+        estimatedTime: 0,
+        completionRate: 0,
         icon: CodeOutlined,
-        color: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-      },
-      '2': {
-        id: 2,
-        title: '前端开发面试题',
-        description: 'HTML、CSS、JavaScript、Vue、React 等前端技术',
-        questionCount: 450,
-        estimatedTime: 22,
-        completionRate: 60,
-        icon: Html5Outlined,
-        color: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
-      },
-      '3': {
-        id: 3,
-        title: '数据库面试题',
-        description: 'MySQL、Redis、MongoDB 等数据库相关知识',
-        questionCount: 300,
-        estimatedTime: 15,
-        completionRate: 20,
-        icon: DatabaseOutlined,
-        color: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
-      },
+        color: 'bg-gray-100 text-gray-600 dark:bg-gray-900/30 dark:text-gray-400',
+      }
     }
-
-    bankInfo.value = bankData[String(bankId.value)] || bankData['1']
+  } catch (error) {
+    console.error('加载题库信息失败:', error)
+    // 设置错误状态
+    bankInfo.value = {
+      id: bankId.value,
+      title: '加载失败',
+      description: '无法加载题库信息，请稍后重试',
+      questionCount: 0,
+      estimatedTime: 0,
+      completionRate: 0,
+      icon: CodeOutlined,
+      color: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
+    }
   } finally {
     loading.value = false
   }
@@ -584,6 +684,17 @@ onMounted(() => {
 
 .dark .type-tag {
   color: #9ca3af !important;
+}
+
+/* 标签单元格 */
+.tags-cell {
+  @apply flex flex-wrap gap-1;
+}
+
+/* 详情页题库标签 */
+.detail-bank-tag {
+  @apply bg-orange-50 text-orange-600 border border-orange-200 rounded text-xs;
+  @apply dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-700;
 }
 
 /* 进度单元格 */

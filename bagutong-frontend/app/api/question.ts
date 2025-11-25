@@ -3,7 +3,7 @@
  */
 
 import { get, post, put, del } from '~/utils/request'
-import type { PageResponse } from './user'
+import type { PageResponse, UserVO } from './user'
 
 /**
  * 题目信息
@@ -28,15 +28,16 @@ export interface QuestionVO {
  * 题库信息
  */
 export interface QuestionBankVO {
-  id: number
+  id: number | string
   title: string
   description?: string
   picture?: string
   questionCount?: number
   viewCount?: number
-  userId?: number
+  userId?: number | string
   createTime?: string
   updateTime?: string
+  user?: UserVO
 }
 
 /**
@@ -96,6 +97,15 @@ export interface QuestionUpdateRequest {
 }
 
 /**
+ * 题库添加请求参数
+ */
+export interface QuestionBankAddRequest {
+  title: string
+  description?: string
+  picture?: string
+}
+
+/**
  * 分页获取题目列表
  */
 export function listQuestionByPage(data: QuestionQueryRequest) {
@@ -147,10 +157,28 @@ export function deleteQuestion(id: number) {
 }
 
 /**
- * 分页获取题库列表
+ * 分页获取题库视图列表（公开）
  */
 export function listQuestionBankByPage(data: QuestionBankQueryRequest) {
-  return post<PageResponse<QuestionBankVO>>('/questionBank/list/page/vo', data, {
+  return post<PageResponse<QuestionBankVO>>('/question_bank/list/page/vo', data, {
+    showError: true,
+  })
+}
+
+/**
+ * 分页获取我的题库列表
+ */
+export function listMyQuestionBankByPage(data: QuestionBankQueryRequest) {
+  return post<PageResponse<QuestionBankVO>>('/question_bank/my/list/page/vo', data, {
+    showError: false, // 禁用自动错误提示，由调用方手动处理
+  })
+}
+
+/**
+ * 分页获取题库列表（管理员）
+ */
+export function listQuestionBankPage(data: QuestionBankQueryRequest) {
+  return post<PageResponse<QuestionBankVO>>('/question_bank/list/page', data, {
     showError: true,
   })
 }
@@ -159,16 +187,30 @@ export function listQuestionBankByPage(data: QuestionBankQueryRequest) {
  * 根据 id 获取题库
  */
 export function getQuestionBankById(id: number) {
-  return get<QuestionBankVO>('/questionBank/get/vo', { id }, {
+  return get<QuestionBankVO>('/question_bank/get/vo', { id }, {
     showError: true,
   })
 }
 
 /**
- * 获取题库下的题目列表
+ * 创建题库
  */
-export function listQuestionByBankId(bankId: number, data: QuestionQueryRequest) {
-  return post<PageResponse<QuestionVO>>(`/questionBank/${bankId}/question/list/page/vo`, data, {
+export function addQuestionBank(data: QuestionBankAddRequest) {
+  return post<number>('/question_bank/add', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '创建成功',
+  })
+}
+
+/**
+ * 分页获取题库下的题目列表
+ */
+export function listQuestionBankQuestionByPage(bankId: number | string, data: QuestionQueryRequest) {
+  return post<PageResponse<QuestionVO>>('/question_bank/question/list/page/vo', {
+    ...data,
+    questionBankId: bankId, // 直接传递，让后端处理
+  }, {
     showError: true,
   })
 }
@@ -190,7 +232,7 @@ export function getQuestionBankDetail(id: number) {
     questionCount: number
     estimatedTime: number
     completionRate: number
-  }>('/questionBank/detail', { id }, {
+  }>('/question_bank/detail', { id }, {
     showError: true,
   })
 }
