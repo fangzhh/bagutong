@@ -18,15 +18,21 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   // 全局未捕获的 Promise 错误
-  if (process.client) {
+  if (import.meta.client) {
+    // 忽略 ResizeObserver 循环错误（这是浏览器的已知问题，不影响功能）
+    const resizeObserverError = 'ResizeObserver loop'
+    
     window.addEventListener('unhandledrejection', (event) => {
-      console.error('[Unhandled Promise Rejection]', event.reason)
+      // 忽略 ResizeObserver 相关错误
+      if (event.reason?.message?.includes(resizeObserverError)) {
+        event.preventDefault()
+        return
+      }
       
-      // 阻止默认的错误提示
+      console.error('[Unhandled Promise Rejection]', event.reason)
       event.preventDefault()
       
-      // 显示友好的错误提示
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.dev) {
         message.error(`Promise Error: ${event.reason}`)
       } else {
         message.error('操作失败，请重试')
@@ -35,13 +41,16 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     // 全局 JavaScript 错误
     window.addEventListener('error', (event) => {
-      console.error('[Global Error]', event.error)
+      // 忽略 ResizeObserver 相关错误
+      if (event.message?.includes(resizeObserverError)) {
+        event.preventDefault()
+        return
+      }
       
-      // 阻止默认的错误提示
+      console.error('[Global Error]', event.error)
       event.preventDefault()
       
-      // 显示友好的错误提示
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.dev) {
         message.error(`Error: ${event.error?.message || event.message}`)
       } else {
         message.error('页面出现错误，请刷新重试')

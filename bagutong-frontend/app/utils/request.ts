@@ -137,20 +137,23 @@ function handleErrorResponse(data: BaseResponse, options: RequestOptions) {
   // 显示错误提示
   if (options.showError !== false) {
     message.error(errorMessage)
-  }
 
-  // 未登录错误，跳转到登录页
-  if (data.code === ErrorCode.NOT_LOGIN_ERROR) {
-    // 清除本地用户数据
-    if (import.meta.client) {
-      localStorage.removeItem('currentUser')
+    // 未登录错误，跳转到登录页
+    if (data.code === ErrorCode.NOT_LOGIN_ERROR) {
+      // 清除本地用户数据
+      if (import.meta.client) {
+        localStorage.removeItem('currentUser')
+      }
+      // 跳转到登录页
+      navigateTo('/login')
     }
-    // 跳转到登录页
-    navigateTo('/login')
+
+    // 抛出错误，让调用方可以捕获
+    throw new Error(errorMessage)
   }
 
-  // 抛出错误，让调用方可以捕获
-  throw new Error(errorMessage)
+  // 如果 showError 为 false，不抛出错误，让调用方自行处理
+  // 这样可以避免自动跳转到登录页
 }
 
 /**

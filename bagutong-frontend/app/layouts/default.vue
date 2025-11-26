@@ -44,20 +44,41 @@
           </div>
 
           <!-- 右侧用户信息 -->
-          <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-2">
+            <!-- 搜索图标 -->
+            <a-tooltip title="搜索题目">
+              <button
+                class="nav-icon-btn"
+                @click="navigateTo('/questions')"
+              >
+                <SearchOutlined class="text-lg" />
+              </button>
+            </a-tooltip>
+
+            <!-- VIP会员 -->
+            <a-tooltip title="VIP会员">
+              <a class="vip-btn hidden md:flex items-center cursor-pointer" @click="navigateTo('/vip')">
+                <CrownOutlined class="vip-icon" />
+                <span class="vip-text">会员</span>
+              </a>
+            </a-tooltip>
+
             <!-- 深色模式切换 -->
             <button
-              class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-center"
+              class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center justify-center border-0 outline-none focus:outline-none"
               :title="
                 colorMode.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'
               "
               @click="toggleDarkMode"
             >
+              <!-- 深色模式显示太阳，浅色模式显示月亮 -->
               <Icon
-                :name="
-                  colorMode.value === 'dark' ? 'ph:sun-bold' : 'ph:moon-bold'
-                "
-                class="text-xl text-gray-600 dark:text-gray-300"
+                name="ph:moon-bold"
+                class="text-xl text-gray-900 dark:hidden"
+              />
+              <Icon
+                name="ph:sun-bold"
+                class="text-xl text-white hidden dark:block"
               />
             </button>
 
@@ -94,6 +115,10 @@
                     <a-menu-item key="profile" @click="navigateTo('/profile')">
                       <UserOutlined class="mr-2" />
                       个人中心
+                    </a-menu-item>
+                    <a-menu-item key="posts" @click="navigateTo('/posts/manage')">
+                      <FormOutlined class="mr-2" />
+                      帖子管理
                     </a-menu-item>
                     <a-menu-divider />
                     <a-menu-item key="logout" @click="handleLogout">
@@ -290,12 +315,23 @@ import {
   SafetyOutlined,
   SettingOutlined,
   LogoutOutlined,
+  CrownOutlined,
+  FormOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
 import { vAutoAnimate } from "@formkit/auto-animate/vue";
 
 const mobileMenuOpen = ref(false);
+const searchKeyword = ref('');
 const { currentUser, isLogin, logout } = useUser();
 const colorMode = useColorMode();
+
+// 导航栏搜索
+const handleNavSearch = () => {
+  if (searchKeyword.value.trim()) {
+    navigateTo(`/questions?search=${encodeURIComponent(searchKeyword.value)}`);
+  }
+};
 
 // 监听登录状态变化
 watch(isLogin, (newValue) => {
@@ -373,5 +409,26 @@ onMounted(async () => {
 :deep(.ant-menu-item) {
   display: flex;
   align-items: center;
+}
+
+/* 导航栏图标按钮 */
+.nav-icon-btn {
+  @apply p-2 rounded-lg transition-all duration-200 border-0 outline-none;
+  @apply text-gray-600 dark:text-gray-300;
+  @apply hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400;
+}
+
+/* VIP会员按钮 */
+.vip-btn {
+  @apply px-3 py-1.5 rounded-lg transition-all duration-200;
+  @apply hover:bg-purple-50 dark:hover:bg-purple-900/30;
+}
+
+.vip-icon {
+  @apply text-purple-500 dark:text-purple-400 text-lg mr-1;
+}
+
+.vip-text {
+  @apply text-purple-600 dark:text-purple-400 font-medium text-sm;
 }
 </style>

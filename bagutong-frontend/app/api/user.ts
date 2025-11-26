@@ -53,10 +53,10 @@ export interface UserQueryRequest {
  */
 export interface PageResponse<T> {
   records: T[]
-  total: number
-  size: number
-  current: number
-  pages: number
+  total: number | string
+  size: number | string
+  current: number | string
+  pages: number | string
 }
 
 /**

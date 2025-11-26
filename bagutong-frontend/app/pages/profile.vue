@@ -34,10 +34,15 @@
               </div>
             </div>
 
-            <!-- 用户名 -->
-            <h2 class="text-2xl font-bold mt-4">
-              {{ currentUser?.userName || '未设置昵称' }}
-            </h2>
+            <!-- 用户名和等级 -->
+            <div class="flex items-center mt-4 space-x-2">
+              <h2 class="text-2xl font-bold">
+                {{ currentUser?.userName || '未设置昵称' }}
+              </h2>
+              <span class="user-level-tag">
+                Lv{{ userLevel }}
+              </span>
+            </div>
             <p class="text-blue-100 mt-1">
               {{ currentUser?.userProfile || '这个人很懒，什么都没留下' }}
             </p>
@@ -399,6 +404,15 @@ definePageMeta({
 
 // 使用用户状态管理
 const { currentUser, logout, updateUser } = useUser()
+
+// 用户等级（管理员为99，普通用户根据实际情况）
+const userLevel = computed(() => {
+  if (currentUser.value?.userRole === 'admin') {
+    return 99
+  }
+  // 可以根据后端返回的等级字段或其他逻辑计算
+  return currentUser.value?.userLevel || 1
+})
 
 // 默认头像
 const defaultAvatar = 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'
@@ -850,6 +864,14 @@ onUnmounted(() => {
 
 .auth-status-inline {
   @apply text-xs text-gray-500 dark:text-gray-400 mt-0.5;
+}
+
+/* 用户等级标签 */
+.user-level-tag {
+  @apply px-3 py-1 rounded-full text-sm font-semibold;
+  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
 }
 </style>
 

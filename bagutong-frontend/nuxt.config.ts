@@ -64,9 +64,15 @@ export default defineNuxtConfig({
   nitro: {
     devProxy: {
       '/api': {
-        target: 'http://172.16.19.4:8101/api',
+        target: 'http://159.75.180.231:8101/api',
         changeOrigin: true,
         prependPath: true,
+        // 转发 Cookie（重要：保持会话状态）
+        cookieDomainRewrite: '',
+        // 转发所有请求头
+        headers: {
+          'Connection': 'keep-alive'
+        }
       }
     }
   }
