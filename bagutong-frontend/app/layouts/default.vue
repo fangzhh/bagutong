@@ -63,7 +63,7 @@
               </a>
             </a-tooltip>
 
-            <!-- 深色模式切换 -->
+            <!-- 深色模式切换（使用 Ant Design 图标） -->
             <button
               class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center justify-center border-0 outline-none focus:outline-none"
               :title="
@@ -71,14 +71,14 @@
               "
               @click="toggleDarkMode"
             >
-              <!-- 深色模式显示太阳，浅色模式显示月亮 -->
-              <Icon
-                name="ph:moon-bold"
-                class="text-xl text-gray-900 dark:hidden"
+              <!-- 浅色模式：灯泡描边；深色模式：灯泡实心 -->
+              <BulbOutlined
+                v-if="colorMode.value !== 'dark'"
+                class="text-lg text-gray-700"
               />
-              <Icon
-                name="ph:sun-bold"
-                class="text-xl text-white hidden dark:block"
+              <BulbFilled
+                v-else
+                class="text-lg text-yellow-300"
               />
             </button>
 
@@ -318,6 +318,8 @@ import {
   CrownOutlined,
   FormOutlined,
   SearchOutlined,
+  BulbOutlined,
+  BulbFilled,
 } from "@ant-design/icons-vue";
 import { vAutoAnimate } from "@formkit/auto-animate/vue";
 
@@ -335,8 +337,7 @@ const handleNavSearch = () => {
 
 // 监听登录状态变化
 watch(isLogin, (newValue) => {
-  console.log("登录状态变化:", newValue);
-  console.log("当前用户:", currentUser.value);
+  // 登录状态变化时可以执行相关逻辑
 });
 
 // 切换深色模式
@@ -353,8 +354,6 @@ const handleLogout = async () => {
 onMounted(async () => {
   const { fetchCurrentUser } = useUser();
   await fetchCurrentUser();
-  console.log("页面加载完成，登录状态:", isLogin.value);
-  console.log("当前用户:", currentUser.value);
 });
 </script>
 

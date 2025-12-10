@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html {{ HTML_ATTRS }}>
+  <head {{ HEAD_ATTRS }}>
+    {{ HEAD }}
+    <style>
+      /* 自定义首屏加载容器 */
+      #bg-loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4f8ef7 0%, #8b5cf6 50%, #a855f7 100%);
+        color: #fff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        z-index: 9999;
+        transition: opacity 0.35s ease, visibility 0.35s ease;
+      }
+
+      #bg-loading.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .bg-loading-card {
+        background: rgba(255, 255, 255, 0.10);
+        border-radius: 24px;
+        padding: 24px 32px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+        backdrop-filter: blur(18px);
+        text-align: center;
+        min-width: 260px;
+      }
+
+      .bg-loading-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+      }
+
+      .bg-loading-sub {
+        font-size: 13px;
+        opacity: 0.85;
+        margin-bottom: 18px;
+      }
+
+      .bg-loading-bar {
+        width: 220px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.25);
+        overflow: hidden;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      .bg-loading-bar-inner {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(90deg, #ffffff, #e0e7ff);
+        border-radius: inherit;
+        animation: bg-loading-slide 1.2s infinite ease-in-out;
+      }
+
+      @keyframes bg-loading-slide {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(40%); }
+        100% { transform: translateX(120%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg-loading-bar-inner {
+          animation: none;
+          width: 60%;
+          transform: translateX(0);
+        }
+      }
+    </style>
+  </head>
+  <body {{ BODY_ATTRS }}>
+    <!-- 自定义启动页 -->
+    <div id="bg-loading">
+      <div class="bg-loading-card">
+        <div class="bg-loading-title">八股通</div>
+        <div class="bg-loading-sub">正在为你加载学习空间…</div>
+        <div class="bg-loading-bar">
+          <div class="bg-loading-bar-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nuxt 应用挂载点 -->
+    {{ APP }}
+
+    <script>
+      // Nuxt 应用准备好后隐藏启动页
+      window.addEventListener('nuxt:ready', () => {
+        const loader = document.getElementById('bg-loading')
+        if (loader) {
+          loader.classList.add('hide')
+          setTimeout(() => loader.remove(), 400)
+        }
+      })
+    </script>
+  </body>
+</html>

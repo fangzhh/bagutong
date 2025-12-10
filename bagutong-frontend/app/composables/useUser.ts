@@ -17,12 +17,9 @@ export const useUser = () => {
       try {
         const userStr = localStorage.getItem('currentUser')
         if (userStr) {
-          const user = JSON.parse(userStr) as UserVO
-          console.log('✅ 从本地加载用户数据:', user)
-          return user
+          return JSON.parse(userStr) as UserVO
         }
       } catch (error) {
-        console.error('从本地加载用户数据失败:', error)
         localStorage.removeItem('currentUser')
       }
     }
@@ -44,10 +41,8 @@ export const useUser = () => {
         const userStr = localStorage.getItem('currentUser')
         if (userStr) {
           currentUser.value = JSON.parse(userStr) as UserVO
-          console.log('✅ 从本地加载用户数据:', currentUser.value)
         }
       } catch (error) {
-        console.error('从本地加载用户数据失败:', error)
         localStorage.removeItem('currentUser')
       }
     }
@@ -70,7 +65,6 @@ export const useUser = () => {
         return res.data
       }
     } catch (error) {
-      console.error('获取用户信息失败:', error)
       currentUser.value = null
     }
     return null
@@ -87,11 +81,8 @@ export const useUser = () => {
         currentUser.value = res.data
         
         if (import.meta.client) {
-          console.log('✅ 登录成功:', res.data)
-          
           // 将用户数据保存到本地存储
           localStorage.setItem('currentUser', JSON.stringify(res.data))
-          console.log('✅ 用户数据已保存到本地')
         }
         
         return true
@@ -99,7 +90,6 @@ export const useUser = () => {
       
       return false
     } catch (error) {
-      console.error('登录失败:', error)
       
       // API 调用已经在 request.ts 中显示了错误消息
       // 这里只是额外的错误处理
@@ -123,14 +113,12 @@ export const useUser = () => {
       // 清除本地存储的用户数据
       if (import.meta.client) {
         localStorage.removeItem('currentUser')
-        console.log('✅ 已清除本地用户数据')
       }
       
       // 跳转到首页
       navigateTo('/')
       return true
     } catch (error) {
-      console.error('退出登录失败:', error)
       return false
     }
   }

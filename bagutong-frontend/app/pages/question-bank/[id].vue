@@ -341,24 +341,15 @@ const loadQuestions = async () => {
       current: 1,
       pageSize: 20, // 后端可能有分页限制
     }
-    
-    console.log('题目列表请求参数:', requestParams)
-    
     const res = await listQuestionBankQuestionByPage(bankId.value, requestParams)
-
-    console.log('题库ID:', bankId.value, '题目列表 API 响应:', res)
-
     if (res.code === 0 && res.data) {
-      console.log('题目原始数据:', res.data.records)
       questions.value = res.data.records || []
-      
       // 更新题库的题目数量
       if (bankInfo.value) {
         bankInfo.value.questionCount = questions.value.length
       }
     }
   } catch (error) {
-    console.error('加载题目列表失败:', error)
     questions.value = []
   } finally {
     loading.value = false
@@ -424,7 +415,6 @@ const handleBack = () => {
 
 // 导出题库
 const handleExport = () => {
-  console.log('导出题库')
   // TODO: 实现导出功能
 }
 
@@ -435,17 +425,11 @@ const handleStartPractice = () => {
 
 // 搜索（前端过滤，不需要调用 API）
 const handleSearch = (value: string) => {
-  console.log('搜索关键词:', value, '当前 searchKeyword:', searchKeyword.value)
-  // 由于后端不支持搜索，使用前端过滤
-  // filteredQuestions 是计算属性，会自动根据 searchKeyword 过滤
-  // 不需要调用 loadQuestions()
+  // 前端过滤，searchKeyword 变化会自动触发 computed 重新计算
 }
 
 // 筛选（前端过滤，不需要调用 API）
 const handleFilter = () => {
-  // 由于后端不支持筛选，使用前端过滤
-  // filteredQuestions 是计算属性，会自动根据筛选条件过滤
-  // 重置分页到第一页
   pagination.value.current = 1
 }
 
@@ -458,13 +442,11 @@ const handleTableChange: TableProps['onChange'] = (pag) => {
 
 // 点击题目
 const handleQuestionClick = (record: any) => {
-  console.log('查看题目:', record)
   router.push(`/questions/${record.id}`)
 }
 
 // 练习题目
 const handlePracticeQuestion = (record: any) => {
-  console.log('练习题目:', record)
   router.push(`/practice?questionId=${record.id}`)
 }
 
@@ -525,17 +507,10 @@ const getColorByTitle = (title: string) => {
 // 根据题库ID加载数据
 const loadBankData = async () => {
   loading.value = true
-  
-  console.log('正在加载题库，ID:', bankId.value)
-  
   try {
     const res = await getQuestionBankById(bankId.value)
-    
-    console.log('题库详情 API 响应:', res)
-
     if (res.code === 0 && res.data) {
       const data = res.data
-      
       bankInfo.value = {
         ...data,
         estimatedTime: Math.ceil((data.questionCount || 0) / 20),
@@ -543,13 +518,10 @@ const loadBankData = async () => {
         icon: getIconByTitle(data.title || ''),
         color: getColorByTitle(data.title || ''),
       }
-
       // 加载题目列表
       await loadQuestions()
     } else {
-      // API 返回错误（如 40400）
-      console.error('获取题库失败:', res.message || '未知错误')
-      // 设置空状态
+      // API 返回错误（如 40400），设置空状态
       bankInfo.value = {
         id: bankId.value,
         title: '题库不存在',
@@ -562,7 +534,6 @@ const loadBankData = async () => {
       }
     }
   } catch (error) {
-    console.error('加载题库信息失败:', error)
     // 设置错误状态
     bankInfo.value = {
       id: bankId.value,

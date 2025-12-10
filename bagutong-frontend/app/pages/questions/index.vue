@@ -186,8 +186,6 @@ const loadQuestions = async () => {
       sortOrder: 'descend',
     })
 
-    console.log('题目列表 API 响应:', res)
-
     if (res.code === 0 && res.data) {
       questions.value = res.data.records || []
       pagination.value.total = res.data.total || 0

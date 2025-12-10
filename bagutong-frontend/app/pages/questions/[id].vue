@@ -456,8 +456,6 @@ const loadQuestion = async () => {
   try {
     const res = await getQuestionById(questionId.value)
 
-    console.log('题目详情 API 响应:', res)
-
     if (res.code === 0 && res.data) {
       question.value = res.data
       // 加载评论（模拟数据）
