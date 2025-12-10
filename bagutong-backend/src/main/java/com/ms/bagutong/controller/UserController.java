@@ -10,6 +10,8 @@ import com.ms.bagutong.config.WxOpenConfig;
 import com.ms.bagutong.constant.UserConstant;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
+import com.ms.bagutong.model.dto.sms.SendSmsRequest;
+import com.ms.bagutong.model.dto.sms.SmsLoginRequest;
 import com.ms.bagutong.model.dto.user.UserAddRequest;
 import com.ms.bagutong.model.dto.user.UserLoginRequest;
 import com.ms.bagutong.model.dto.user.UserQueryRequest;
@@ -19,6 +21,7 @@ import com.ms.bagutong.model.dto.user.UserUpdateRequest;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.LoginUserVO;
 import com.ms.bagutong.model.vo.UserVO;
+import com.ms.bagutong.service.SmsService;
 import com.ms.bagutong.service.UserService;
 
 import java.util.List;
@@ -58,6 +61,9 @@ public class UserController {
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private SmsService smsService;
 
     @Resource
     private WxOpenConfig wxOpenConfig;
@@ -119,6 +125,49 @@ public class UserController {
             log.error("userLoginByWxOpen error", e);
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "登录失败，系统错误");
         }
+    }
+
+    /**
+     * 发送短信验证码
+     */
+    @Operation(summary = "发送短信验证码", description = "向指定手机号发送短信验证码")
+    @PostMapping("/sms/send")
+    public BaseResponse<Boolean> sendSmsCode(
+            @Parameter(description = "发送短信请求参数", required = true) @RequestBody SendSmsRequest sendSmsRequest) {
+        if (sendSmsRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        String phone = sendSmsRequest.getPhone();
+        String type = sendSmsRequest.getType();
+        if (StringUtils.isAnyBlank(phone, type)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "手机号和验证码类型不能为空");
+        }
+        boolean result = smsService.sendVerifyCode(phone, type);
+        return ResultUtils.success(result);
+    }
+
+    /**
+     * 短信验证码登录
+     */
+    @Operation(summary = "短信验证码登录", description = "使用手机号和短信验证码进行登录")
+    @PostMapping("/login/sms")
+    public BaseResponse<LoginUserVO> smsLogin(
+            @Parameter(description = "短信登录请求参数", required = true) @RequestBody SmsLoginRequest smsLoginRequest,
+            HttpServletRequest request) {
+        if (smsLoginRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        String phone = smsLoginRequest.getPhone();
+        String code = smsLoginRequest.getCode();
+        if (StringUtils.isAnyBlank(phone, code)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "手机号和验证码不能为空");
+        }
+        // 1. 验证短信验证码
+        boolean verified = smsService.verifyCode(phone, code, "login");
+        ThrowUtils.throwIf(!verified, ErrorCode.PARAMS_ERROR, "验证码错误");
+        // 2. 根据手机号查询或创建用户并登录
+        LoginUserVO loginUserVO = userService.userLoginByPhone(phone, request);
+        return ResultUtils.success(loginUserVO);
     }
 
     @Operation(summary = "用户注销", description = "退出当前登录状态")

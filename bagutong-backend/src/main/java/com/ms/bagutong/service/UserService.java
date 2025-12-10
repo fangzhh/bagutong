@@ -118,4 +118,13 @@ public interface UserService extends IService<User> {
      */
     QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest);
 
+    /**
+     * 用户手机号登录（自动注册）
+     *
+     * @param phone   手机号
+     * @param request HTTP请求
+     * @return 脱敏后的用户信息
+     */
+    LoginUserVO userLoginByPhone(String phone, HttpServletRequest request);
+
 }

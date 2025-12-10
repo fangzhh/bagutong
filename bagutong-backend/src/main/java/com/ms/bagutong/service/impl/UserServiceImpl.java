@@ -270,4 +270,42 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 sortField);
         return queryWrapper;
     }
+
+    @Override
+    public LoginUserVO userLoginByPhone(String phone, HttpServletRequest request) {
+        // 1. 校验手机号
+        if (StringUtils.isBlank(phone)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "手机号不能为空");
+        }
+        // 单机锁
+        synchronized (phone.intern()) {
+            // 2. 查询用户是否已存在
+            LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(User::getPhone, phone);
+            User user = this.getOne(queryWrapper);
+
+            // 3. 被封号，禁止登录
+            if (user != null && UserRoleEnum.BAN.getValue().equals(user.getUserRole())) {
+                throw new BusinessException(ErrorCode.FORBIDDEN_ERROR, "该用户已被封，禁止登录");
+            }
+
+            // 4. 用户不存在则自动注册
+            if (user == null) {
+                user = new User();
+                user.setPhone(phone);
+                // 使用手机号后4位作为默认用户名
+                user.setUserName("用户" + phone.substring(phone.length() - 4));
+                // 生成随机账号（手机号登录用户可能没有账号）
+                user.setUserAccount("phone_" + phone);
+                boolean result = this.save(user);
+                if (!result) {
+                    throw new BusinessException(ErrorCode.SYSTEM_ERROR, "登录失败");
+                }
+            }
+
+            // 5. 记录用户的登录态
+            request.getSession().setAttribute(USER_LOGIN_STATE, user);
+            return getLoginUserVO(user);
+        }
+    }
 }

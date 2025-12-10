@@ -48,6 +48,12 @@ public class User implements Serializable {
     private String mpOpenId;
 
     /**
+     * 手机号
+     */
+    @TableField(value = "phone")
+    private String phone;
+
+    /**
      * 用户昵称
      */
     @TableField(value = "user_name")
