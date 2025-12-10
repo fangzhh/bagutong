@@ -280,7 +280,7 @@ const getCategoryKeywords = (category: string): string[] => {
   return categoryMap[category] || []
 }
 
-// 扩展题库数据（添加UI相关属性，并根据分类过滤）
+// 扩展题库数据
 const enrichedQuestionBanks = computed(() => {
   let banks = questionBanks.value
 
@@ -327,11 +327,7 @@ const loadQuestionBanks = async () => {
       title: searchKeyword.value || undefined,
     }
 
-    console.log('请求参数:', requestParams)
-
     const res = await apiFunc(requestParams)
-
-    console.log('API 响应:', res)
 
     if (res.code === 0 && res.data) {
       questionBanks.value = res.data.records || []
@@ -340,16 +336,8 @@ const loadQuestionBanks = async () => {
         ? parseInt(res.data.total)
         : (res.data.total || 0)
 
-      console.log('题库列表:', questionBanks.value)
-      console.log('总数:', pagination.value.total)
-      if (questionBanks.value.length > 0) {
-        console.log('第一个题库的数据:', JSON.stringify(questionBanks.value[0], null, 2))
-        console.log('第一个题库的 questionCount:', questionBanks.value[0].questionCount)
-        console.log('questionCount 的类型:', typeof questionBanks.value[0].questionCount)
-      }
     } else {
       // 处理后端返回的错误
-      console.error('后端返回错误:', res.code, res.message)
       questionBanks.value = []
       pagination.value.total = 0
 
@@ -357,12 +345,11 @@ const loadQuestionBanks = async () => {
       if (activeTab.value === 'my') {
         // 40100: 未登录错误 - 可能是后端 Session 问题
         if (res.code === 40100) {
-          console.warn('我的题库接口返回未登录错误，可能是后端 Session 认证问题')
           message.warning('获取我的题库失败，请尝试重新登录')
         }
         // 50000: 系统错误 - 可能是用户还没有创建题库
         else if (res.code === 50000) {
-          console.log('我的题库为空或后端返回系统错误')
+          // 我的题库为空或后端返回系统错误
         }
         // 其他错误
         else if (res.message) {
@@ -378,7 +365,6 @@ const loadQuestionBanks = async () => {
       }
     }
   } catch (error: any) {
-    console.error('加载题库列表失败:', error)
     // 如果 API 失败，显示空状态
     questionBanks.value = []
     pagination.value.total = 0
@@ -408,8 +394,6 @@ const handleSearch = (value: string) => {
 // 分类标签点击（前端过滤，不需要调用 API）
 const handleCategoryClick = (value: string) => {
   selectedCategory.value = value
-  console.log('选中分类:', value)
-  // enrichedQuestionBanks 是计算属性，会自动根据 selectedCategory 过滤
 }
 
 // 跳转到背题页面
@@ -426,8 +410,6 @@ const handlePageChange = (page: number, pageSize: number) => {
 
 // 点击题库卡片
 const handleBankClick = (bank: any) => {
-  console.log('点击题库卡片，完整数据:', bank)
-  console.log('题库 ID:', bank.id, '类型:', typeof bank.id)
   navigateTo(`/question-bank/${bank.id}`)
 }
 
@@ -463,8 +445,6 @@ const handleCreateQuestionBank = async () => {
   try {
     createLoading.value = true
     const res = await addQuestionBank(createForm.value)
-
-    console.log('创建题库响应:', res)
 
     // 兼容后端 bug：后端创建成功时返回 code: 50000，但 message 是"创建成功"
     const isSuccess = res.code === 0 || (res.code === 50000 && res.message === '创建成功')

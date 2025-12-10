@@ -1,7 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  // 关闭 DevTools，避免默认 Nuxt 欢迎页覆盖自定义启动页
+  devtools: { enabled: false },
   modules: [
     '@nuxt/eslint',
     '@ant-design-vue/nuxt',
@@ -9,27 +10,7 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     '@nuxt/icon',
     '@formkit/auto-animate/nuxt',
-    '@nuxt/fonts'
   ],
-
-  // 字体配置
-  fonts: {
-    families: [
-      // 使用 Google Fonts 的 Inter 作为主字体（现代、清晰、适合中英文混排）
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] },
-      // 使用 Google Fonts 的 Noto Sans SC 作为中文字体
-      { name: 'Noto Sans SC', provider: 'google', weights: [400, 500, 600, 700] },
-    ],
-    defaults: {
-      weights: [400, 500, 600, 700],
-      styles: ['normal'],
-      subsets: ['latin', 'latin-ext', 'chinese-simplified'],
-    },
-    // 字体显示策略
-    experimental: {
-      processCSSVariables: true
-    }
-  },
 
   colorMode: {
     classSuffix: '',

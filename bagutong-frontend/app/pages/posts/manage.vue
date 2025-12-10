@@ -84,7 +84,7 @@
             >
               <component :is="tab.icon" class="mr-1.5" />
               {{ tab.label }}
-              <span v-if="tab.count" class="tab-count">{{ tab.count }}</span>
+              <span class="tab-count">{{ statusCounts[tab.countKey as keyof typeof statusCounts] }}</span>
             </button>
           </div>
           
@@ -98,7 +98,7 @@
                 placeholder="搜索帖子..."
                 class="search-input-modern"
                 @keyup.enter="handleSearch"
-              />
+              >
             </div>
             <a-dropdown>
               <button class="sort-btn">
@@ -313,7 +313,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, h } from 'vue'
+import { ref, reactive, computed, onMounted, h } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import {
   PlusOutlined,
@@ -359,12 +359,12 @@ definePageMeta({
   middleware: 'auth',
 })
 
-// 筛选标签
+// 筛选标签配置（count 会动态计算）
 const filterTabs = [
-  { value: '', label: '全部', icon: AppstoreOutlined, count: 12 },
-  { value: 'published', label: '已发布', icon: CheckCircleOutlined, count: 8 },
-  { value: 'draft', label: '草稿', icon: FileTextOutlined, count: 3 },
-  { value: 'hidden', label: '已隐藏', icon: EyeInvisibleOutlined, count: 1 },
+  { value: '', label: '全部', icon: AppstoreOutlined, countKey: 'all' },
+  { value: 'published', label: '已发布', icon: CheckCircleOutlined, countKey: 'published' },
+  { value: 'draft', label: '草稿', icon: FileTextOutlined, countKey: 'draft' },
+  { value: 'hidden', label: '已隐藏', icon: EyeInvisibleOutlined, countKey: 'hidden' },
 ]
 
 // 排序选项
@@ -394,7 +394,7 @@ const sortBy = ref('newest')
 
 // 统计数据
 const stats = reactive({
-  totalPosts: 12,
+  totalPosts: 4,
   totalViews: 3680,
   totalLikes: 256,
   totalComments: 89,
@@ -423,8 +423,8 @@ const questionOptions = ref([
   { id: 4, title: 'MySQL索引的原理是什么？' },
 ])
 
-// 帖子列表（模拟数据）
-const posts = ref([
+// 模拟数据
+const allPosts = ref([
   {
     id: 1,
     title: 'Java 集合框架详解 - 从入门到精通',
@@ -475,6 +475,56 @@ const posts = ref([
   },
 ])
 
+const posts = computed(() => {
+  let result = [...allPosts.value]
+  
+  // 1. 搜索过滤：匹配标题或内容
+  if (searchKeyword.value.trim()) {
+    const keyword = searchKeyword.value.toLowerCase().trim()
+    result = result.filter(post => 
+      post.title.toLowerCase().includes(keyword) || 
+      post.content.toLowerCase().includes(keyword)
+    )
+  }
+  
+  // 2. 状态筛选
+  if (filterStatus.value) {
+    result = result.filter(post => post.status === filterStatus.value)
+  }
+  
+  // 3. 排序
+  switch (sortBy.value) {
+    case 'newest':
+      // 按创建时间倒序（最新的在前）
+      result.sort((a, b) => new Date(b.createTime).getTime() - new Date(a.createTime).getTime())
+      break
+    case 'views':
+      // 按浏览量倒序
+      result.sort((a, b) => b.viewCount - a.viewCount)
+      break
+    case 'likes':
+      // 按点赞数倒序
+      result.sort((a, b) => b.likeCount - a.likeCount)
+      break
+    case 'comments':
+      // 按评论数倒序
+      result.sort((a, b) => b.commentCount - a.commentCount)
+      break
+  }
+  
+  return result
+})
+
+// 计算各状态的帖子数量（用于标签上显示数字）
+const statusCounts = computed(() => {
+  return {
+    all: allPosts.value.length,
+    published: allPosts.value.filter(p => p.status === 'published').length,
+    draft: allPosts.value.filter(p => p.status === 'draft').length,
+    hidden: allPosts.value.filter(p => p.status === 'hidden').length,
+  }
+})
+
 // 获取状态颜色
 const getStatusColor = (status: string) => {
   const colors: Record<string, string> = {
@@ -502,27 +552,23 @@ const formatDate = (dateStr: string) => {
 
 // 搜索
 const handleSearch = () => {
-  console.log('搜索:', searchKeyword.value)
-  // TODO: 调用 API 搜索
+  pagination.current = 1
 }
 
 // 筛选
 const handleFilter = () => {
-  console.log('筛选状态:', filterStatus.value)
-  // TODO: 调用 API 筛选
+  pagination.current = 1
 }
 
 // 排序
 const handleSort = () => {
-  console.log('排序方式:', sortBy.value)
-  // TODO: 调用 API 排序
+  // 排序由 computed 自动处理
 }
 
 // 分页
 const handlePageChange = (page: number, pageSize: number) => {
   pagination.current = page
   pagination.pageSize = pageSize
-  // TODO: 调用 API 获取数据
 }
 
 // 查看帖子
@@ -571,9 +617,10 @@ const deletePost = (post: any) => {
     okType: 'danger',
     cancelText: '取消',
     onOk: () => {
-      const index = posts.value.findIndex(p => p.id === post.id)
+      // 注意：要从 allPosts 中删除，因为 posts 是计算属性
+      const index = allPosts.value.findIndex(p => p.id === post.id)
       if (index > -1) {
-        posts.value.splice(index, 1)
+        allPosts.value.splice(index, 1)
         message.success('帖子已删除')
       }
     },
@@ -619,7 +666,7 @@ const submitPost = async () => {
     
     // 如果是新帖子，添加到列表
     if (!editingPost.value) {
-      posts.value.unshift({
+      allPosts.value.unshift({
         id: Date.now(),
         title: postForm.title,
         content: postForm.content,
@@ -646,12 +693,12 @@ const resetForm = () => {
 
 // 页面加载
 onMounted(() => {
-  pagination.total = posts.value.length
+  pagination.total = allPosts.value.length
 })
 </script>
 
 <style scoped>
-/* 头部区域 - 蓝紫渐变 */
+/* 头部区域 */
 .header-section {
   background: linear-gradient(to right, #4f8ef7 0%, #8b5cf6 50%, #a855f7 100%);
   padding-bottom: 60px;
@@ -677,7 +724,7 @@ onMounted(() => {
   @apply hover:bg-white/30 transition-colors cursor-pointer border-0;
 }
 
-/* 统计卡片 - 堆叠在头部 */
+/* 统计卡片 */
 .stats-card {
   @apply bg-white dark:bg-gray-800 rounded-3xl p-6;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);

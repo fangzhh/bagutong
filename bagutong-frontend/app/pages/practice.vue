@@ -152,7 +152,6 @@ const totalQuestions = computed(() => questions.value.length)
 const currentQuestion = computed(() => questions.value[currentIndex.value])
 
 const handleFeedback = (level: string) => {
-  console.log('反馈:', level)
   // TODO: 记录学习反馈
   handleNext()
 }
