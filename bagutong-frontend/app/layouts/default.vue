@@ -116,6 +116,20 @@
                       <UserOutlined class="mr-2" />
                       个人中心
                     </a-menu-item>
+                    <a-menu-item key="my-bank" @click="navigateTo('/my/question-bank')">
+                      <DatabaseOutlined class="mr-2" />
+                      我的题库
+                    </a-menu-item>
+                    <template v-if="isAdmin">
+                      <a-menu-item key="admin-bank" @click="navigateTo('/admin/question-bank')">
+                        <DatabaseOutlined class="mr-2" />
+                        题库管理
+                      </a-menu-item>
+                      <a-menu-item key="admin-questions" @click="navigateTo('/admin/questions')">
+                        <ReadOutlined class="mr-2" />
+                        题目管理
+                      </a-menu-item>
+                    </template>
                     <a-menu-item key="posts" @click="navigateTo('/posts/manage')">
                       <FormOutlined class="mr-2" />
                       帖子管理
@@ -325,7 +339,7 @@ import { vAutoAnimate } from "@formkit/auto-animate/vue";
 
 const mobileMenuOpen = ref(false);
 const searchKeyword = ref('');
-const { currentUser, isLogin, logout } = useUser();
+const { currentUser, isLogin, isAdmin, logout } = useUser();
 const colorMode = useColorMode();
 
 // 导航栏搜索
