@@ -106,6 +106,26 @@ export interface QuestionBankAddRequest {
 }
 
 /**
+ * 题库更新请求参数（管理员）
+ */
+export interface QuestionBankUpdateRequest {
+  id: number
+  title?: string
+  description?: string
+  picture?: string
+}
+
+/**
+ * 题库编辑请求参数（当前登录用户自己的题库）
+ */
+export interface QuestionBankEditRequest {
+  id: number
+  title?: string
+  description?: string
+  picture?: string
+}
+
+/**
  * 分页获取题目列表
  */
 export function listQuestionByPage(data: QuestionQueryRequest) {
@@ -200,6 +220,39 @@ export function addQuestionBank(data: QuestionBankAddRequest) {
     showError: true,
     showSuccess: true,
     successMessage: '创建成功',
+  })
+}
+
+/**
+ * 更新题库（管理员）
+ */
+export function updateQuestionBank(data: QuestionBankUpdateRequest) {
+  return post<boolean>('/question_bank/update', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '更新成功',
+  })
+}
+
+/**
+ * 编辑题库（当前登录用户自己的题库）
+ */
+export function editQuestionBank(data: QuestionBankEditRequest) {
+  return post<boolean>('/question_bank/edit', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '保存成功',
+  })
+}
+
+/**
+ * 删除题库
+ */
+export function deleteQuestionBank(id: number) {
+  return post<boolean>('/question_bank/delete', { id }, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '删除成功',
   })
 }
 

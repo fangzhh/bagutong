@@ -4,6 +4,7 @@
     <header class="sticky top-0 z-50 bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50 transition-all duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
+
           <!-- 左侧：返回按钮 -->
           <a-button
             type="text"
@@ -19,6 +20,19 @@
 
           <!-- 右侧：操作按钮 -->
           <div class="flex items-center space-x-3">
+            <!-- 题库管理 - 仅管理员可见 -->
+            <a-button
+              v-if="isAdmin"
+              size="large"
+              class="action-btn"
+              @click="handleAddQuestion"
+            >
+              <template #icon>
+                <PlusOutlined />
+              </template>
+              <span class="hidden sm:inline ml-1">新增题目</span>
+            </a-button>
+
             <a-button
               size="large"
               class="action-btn"
@@ -232,6 +246,25 @@
                   <PlayCircleOutlined />
                   练习
                 </a-button>
+                <!-- 管理操作：仅管理员可见 -->
+                <template v-if="isAdmin">
+                  <a-divider type="vertical" />
+                  <a-button
+                    type="link"
+                    size="small"
+                    @click="handleEditQuestion(record)"
+                  >
+                    编辑
+                  </a-button>
+                  <a-button
+                    type="link"
+                    danger
+                    size="small"
+                    @click="handleDeleteQuestion(record)"
+                  >
+                    删除
+                  </a-button>
+                </template>
               </div>
             </template>
           </template>
@@ -257,15 +290,21 @@ import {
   DatabaseOutlined,
   FunctionOutlined,
   CloudOutlined,
+  PlusOutlined,
 } from '@ant-design/icons-vue'
 import type { TableProps } from 'ant-design-vue'
-import { getQuestionBankById, listQuestionBankQuestionByPage, type QuestionBankVO, type QuestionVO } from '~/api/question'
+import { getQuestionBankById, listQuestionBankQuestionByPage, deleteQuestion, type QuestionBankVO, type QuestionVO } from '~/api/question'
+import { useUser } from '~/composables/useUser'
+import { Modal, message } from 'ant-design-vue'
 
 const route = useRoute()
 const router = useRouter()
 
 // 获取题库ID（保持字符串类型，避免大整数精度丢失）
 const bankId = computed(() => String(route.params.id))
+
+// 用户权限
+const { isAdmin } = useUser()
 
 // 加载状态
 const loading = ref(false)
@@ -448,6 +487,38 @@ const handleQuestionClick = (record: any) => {
 // 练习题目
 const handlePracticeQuestion = (record: any) => {
   router.push(`/practice?questionId=${record.id}`)
+}
+
+// 新增题目（跳转到题目编辑页，携带当前题库ID）
+const handleAddQuestion = () => {
+  router.push(`/questions/add?bankId=${bankId.value}`)
+}
+
+// 编辑题目
+const handleEditQuestion = (record: any) => {
+  router.push(`/questions/edit/${record.id}`)
+}
+
+// 删除题目
+const handleDeleteQuestion = (record: any) => {
+  Modal.confirm({
+    title: '确认删除该题目？',
+    content: '删除后不可恢复，请谨慎操作。',
+    okText: '删除',
+    okType: 'danger',
+    cancelText: '取消',
+    async onOk() {
+      try {
+        const res = await deleteQuestion(record.id)
+        if (res.code === 0 && res.data) {
+          message.success('删除成功')
+          await loadQuestions()
+        }
+      } catch (error) {
+        // 删除失败时提示由 request 封装处理
+      }
+    },
+  })
 }
 
 // 获取难度颜色
