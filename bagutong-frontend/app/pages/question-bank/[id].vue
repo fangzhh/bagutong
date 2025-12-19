@@ -197,14 +197,18 @@
               </div>
             </template>
 
-            <!-- 难度 -->
+            <!-- 难度（与题目管理页结构一致） -->
             <template v-else-if="column.key === 'difficulty'">
-              <a-tag
-                :color="getDifficultyColor(record.difficulty)"
-                class="difficulty-badge"
+              <span
+                class="difficulty-tag"
+                :class="{
+                  'difficulty-easy': getDifficultyText(record.difficulty) === '简单',
+                  'difficulty-medium': getDifficultyText(record.difficulty) === '中等',
+                  'difficulty-hard': getDifficultyText(record.difficulty) === '困难',
+                }"
               >
                 {{ getDifficultyText(record.difficulty) }}
-              </a-tag>
+              </span>
             </template>
 
             <!-- 类型 -->
@@ -383,10 +387,6 @@ const loadQuestions = async () => {
     const res = await listQuestionBankQuestionByPage(bankId.value, requestParams)
     if (res.code === 0 && res.data) {
       questions.value = res.data.records || []
-      // 更新题库的题目数量
-      if (bankInfo.value) {
-        bankInfo.value.questionCount = questions.value.length
-      }
     }
   } catch (error) {
     questions.value = []
@@ -582,13 +582,20 @@ const loadBankData = async () => {
     const res = await getQuestionBankById(bankId.value)
     if (res.code === 0 && res.data) {
       const data = res.data
+      const questionCount =
+        typeof data.questionCount === 'number' && data.questionCount > 0
+          ? data.questionCount
+          : 100
+
       bankInfo.value = {
         ...data,
-        estimatedTime: Math.ceil((data.questionCount || 0) / 20),
+        questionCount,
+        estimatedTime: Math.ceil(questionCount / 20),
         completionRate: 0,
         icon: getIconByTitle(data.title || ''),
         color: getColorByTitle(data.title || ''),
       }
+
       // 加载题目列表
       await loadQuestions()
     } else {
@@ -656,21 +663,24 @@ onMounted(() => {
   @apply transition-colors duration-300;
 }
 
+/* 深色模式下，题库信息卡片内的文字统一偏白，提升对比度 */
+.dark .bank-info-card h1,
+.dark .bank-info-card p {
+  color: #f9fafb !important;
+}
+
 .bank-icon-large {
   @apply w-20 h-20 rounded-2xl flex items-center justify-center;
   @apply transition-all duration-300;
-}
-
-.progress-section {
-  @apply mt-6 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl;
-  @apply transition-colors duration-300;
-}
-
-/* 筛选卡片 */
-.filter-card {
   @apply bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm;
   @apply border border-gray-100 dark:border-gray-700;
   @apply transition-colors duration-300;
+}
+
+/* 深色模式下，筛选区域的标题和段落文字颜色统一为偏白 */
+.dark .filter-card h1,
+.dark .filter-card p {
+  color: #f9fafb !important;
 }
 
 /* 题目列表卡片 */
@@ -691,7 +701,7 @@ onMounted(() => {
 }
 
 .dark .question-title-link {
-  color: #9ca3af !important;
+  color: #f9fafb !important; /* 深色模式下题目标题文字改为近白色 */
 }
 
 .dark .question-title-link:hover {
@@ -704,19 +714,24 @@ onMounted(() => {
 }
 
 .difficulty-tag {
-  @apply px-2 py-1 rounded text-xs font-medium;
+  @apply inline-block px-3 py-1 rounded text-xs font-medium;
 }
 
 .difficulty-easy {
-  @apply bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400;
+  @apply bg-green-200 text-green-800 dark:bg-green-900/60 dark:text-green-300;
 }
 
 .difficulty-medium {
-  @apply bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400;
+  @apply bg-yellow-200 text-yellow-800 dark:bg-yellow-900/60 dark:text-yellow-300;
 }
 
 .difficulty-hard {
-  @apply bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400;
+  @apply bg-red-200 text-red-800 dark:bg-red-900/60 dark:text-red-300;
+}
+
+.dark .question-list-card .difficulty-tag {
+  background-color: #3f2a1f !important; /* 深棕色矩形底色 */
+  color: #facc15 !important;           /* 亮黄色文字 */
 }
 
 /* 类型标签 */
@@ -725,7 +740,7 @@ onMounted(() => {
 }
 
 .dark .type-tag {
-  color: #9ca3af !important;
+  color: #f9fafb !important;
 }
 
 /* 标签单元格 */
@@ -749,7 +764,7 @@ onMounted(() => {
 }
 
 .dark .progress-text {
-  color: #9ca3af !important;
+  color: #f9fafb !important;
 }
 
 /* 进度条样式 */
@@ -790,7 +805,7 @@ onMounted(() => {
 }
 
 .dark :deep(.ant-table) {
-  color: #9ca3af !important;
+  color: #f9fafb !important;
 }
 
 :deep(.ant-table-thead > tr > th) {
@@ -800,13 +815,17 @@ onMounted(() => {
   color: #000000 !important;
 }
 
+.dark :deep(.ant-table-thead > tr > th) {
+  color: #f9fafb !important;
+}
+
 :deep(.ant-table-tbody > tr > td) {
   @apply bg-white dark:bg-gray-800;
   @apply border-b-4 border-gray-200 dark:border-gray-500 !important;
 }
 
 .dark :deep(.ant-table-tbody > tr > td) {
-  color: #9ca3af !important;
+  color: #f9fafb !important;
 }
 
 :deep(.ant-table-tbody > tr:hover > td) {

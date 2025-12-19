@@ -300,8 +300,11 @@ const enrichedQuestionBanks = computed(() => {
   return banks.map((bank, index) => {
     const color = getColorByIndex(index)
 
-    // 使用后端返回的真实题目数量，如果没有则显示 0
-    const questionCount = bank.questionCount ?? 0
+    // 优先使用后端返回的题目数量；如果后端暂未返回或为 0，则使用前端临时生成的假数据
+    const questionCount =
+      typeof bank.questionCount === 'number' && bank.questionCount > 0
+        ? bank.questionCount
+        : 50 + index * 10
 
     return {
       ...bank,

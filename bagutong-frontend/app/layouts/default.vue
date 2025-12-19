@@ -405,6 +405,26 @@ onMounted(async () => {
   @apply hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200;
 }
 
+/* 用户下拉菜单 - 深色模式整体背景与文字颜色 */
+.dark :deep(.ant-dropdown-menu) {
+  @apply bg-gray-800 border border-gray-700;
+}
+
+.dark :deep(.ant-dropdown-menu-item),
+.dark :deep(.ant-dropdown-menu-submenu-title) {
+  @apply text-white;
+}
+
+.dark :deep(.ant-dropdown-menu-item:hover),
+.dark :deep(.ant-dropdown-menu-submenu-title:hover),
+.dark :deep(.ant-dropdown-menu-item-selected) {
+  @apply bg-gray-700 text-white;
+}
+
+.dark :deep(.ant-dropdown-menu-item-divider) {
+  @apply border-gray-700;
+}
+
 /* 全局图标垂直居中优化 */
 :deep(.anticon) {
   display: inline-flex;
@@ -444,4 +464,43 @@ onMounted(async () => {
 .vip-text {
   @apply text-purple-600 dark:text-purple-400 font-medium text-sm;
 }
+</style>
+
+<!-- 全局样式：为 Ant Design 下拉菜单做深色模式适配（非 scoped，直接使用普通 CSS，避免 @apply 失效） -->
+<style>
+  /* 深色模式下，下拉菜单整体背景和边框 */
+  .dark .ant-dropdown-menu {
+    background-color: #111827 !important; /* gray-900 */
+    border: 1px solid #374151 !important;  /* gray-700 */
+    color: #e5e7eb !important;            /* gray-200 */
+  }
+
+  /* 菜单项文字和图标 */
+  .dark .ant-dropdown-menu-item,
+  .dark .ant-dropdown-menu-submenu-title {
+    color: #e5e7eb !important; /* gray-200 */
+  }
+
+  .dark .ant-dropdown-menu .anticon {
+    color: #e5e7eb !important;
+  }
+
+  /* hover / 选中状态：背景稍微亮一点，文字保持高对比度 */
+  .dark .ant-dropdown-menu-item:hover,
+  .dark .ant-dropdown-menu-submenu-title:hover,
+  .dark .ant-dropdown-menu-item-selected {
+    background-color: #1f2937 !important; /* gray-800 */
+    color: #ffffff !important;
+  }
+
+  .dark .ant-dropdown-menu-item:hover .anticon,
+  .dark .ant-dropdown-menu-submenu-title:hover .anticon,
+  .dark .ant-dropdown-menu-item-selected .anticon {
+    color: #ffffff !important;
+  }
+
+  /* 分割线颜色变暗一点 */
+  .dark .ant-dropdown-menu-item-divider {
+    border-color: #374151 !important;
+  }
 </style>

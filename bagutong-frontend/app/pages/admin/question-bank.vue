@@ -264,7 +264,7 @@ const handleDeleteBank = (bank: QuestionBankVO) => {
     cancelText: '取消',
     async onOk() {
       try {
-        const res = await deleteQuestionBank(Number(bank.id))
+        const res = await deleteQuestionBank(bank.id)
         if (res.code === 0 && res.data) {
           message.success('删除题库成功')
           await loadData()
@@ -447,7 +447,7 @@ onMounted(() => {
 }
 
 :deep(.ant-table-tbody > tr:hover > td) {
-  @apply bg-gray-50 dark:bg-gray-700;
+  @apply bg-gray-50 dark:bg-gray-800;
 }
 
 :deep(.ant-table-placeholder) {
@@ -557,4 +557,26 @@ onMounted(() => {
 :deep(.ant-select-arrow) {
   @apply text-gray-400 dark:text-gray-400 !important;
 }
+</style>
+
+<!-- 全局样式：覆盖 Ant Design 默认表格 hover 颜色，仅作用于本页的题库管理表格 -->
+<style>
+  /* 深色模式下，题库管理表格行的基础背景和文字颜色，去掉过渡避免闪烁 */
+  .dark .question-list-card .ant-table-tbody > tr > td {
+    background-color: #020617 !important; /* 非 hover 行更深的灰色 */
+    color: #e5e7eb !important;            /* 浅灰文字 */
+    transition: none !important;
+  }
+
+  /* hover 行：略微变亮，仍然深灰，不会出现白色 */
+  .dark .question-list-card .ant-table-tbody > tr:hover > td,
+  .dark .question-list-card .ant-table-tbody > tr.ant-table-row-hover > td {
+    background-color: #111827 !important; /* 深灰，比基础色略亮 */
+    color: #f9fafb !important;            /* 更亮的文字 */
+  }
+
+  .dark .question-list-card .ant-table-tbody > tr:hover a,
+  .dark .question-list-card .ant-table-tbody > tr:hover .ant-btn-link {
+    color: #60a5fa !important;            /* 按钮/链接略亮一点的蓝色 */
+  }
 </style>

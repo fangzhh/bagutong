@@ -246,9 +246,9 @@ export function editQuestionBank(data: QuestionBankEditRequest) {
 }
 
 /**
- * 删除题库
+ * 删除题库（支持 number 或 string 类型的 ID，避免大整数精度丢失）
  */
-export function deleteQuestionBank(id: number) {
+export function deleteQuestionBank(id: number | string) {
   return post<boolean>('/question_bank/delete', { id }, {
     showError: true,
     showSuccess: true,
