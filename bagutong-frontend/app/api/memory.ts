@@ -73,9 +73,7 @@ export function addQuestionBankToMemory(questionBankId: number) {
  * 删除用户题目卡片（根据题库ID删除该题库下的所有卡片）
  */
 export function removeQuestionBankFromMemory(questionBankId: number) {
-  return post<boolean>('/userQuestionCard/delete/by-bank', {
-    questionBankId,
-  }, {
+  return post<boolean>(`/userQuestionCard/delete/by-bank?questionBankId=${questionBankId}`, {}, {
     showError: true,
     showSuccess: true,
     successMessage: '已从记忆清单中移除',

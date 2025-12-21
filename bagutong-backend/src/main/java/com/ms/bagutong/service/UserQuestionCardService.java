@@ -149,4 +149,13 @@ public interface UserQuestionCardService extends IService<UserQuestionCard> {
      * @return 待学习卡片列表
      */
     List<UserQuestionCard> getTodayDueCards(Long userId, Long questionBankId);
+
+    /**
+     * 根据题库ID删除该题库下的所有记忆规划（用户卡片）
+     *
+     * @param questionBankId 题库ID
+     * @param loginUser      当前登录用户
+     * @return 删除的卡片数量
+     */
+    int deleteUserQuestionCardsByBank(Long questionBankId, User loginUser);
 }

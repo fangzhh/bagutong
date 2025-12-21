@@ -384,7 +384,7 @@ const handleAddBank = async (bank: any) => {
 
 const handleRemoveBank = async (bank: MemoryBank) => {
   try {
-    const res = await removeQuestionBankFromMemory(bank.id)
+    const res = await removeQuestionBankFromMemory(bank.questionBankId)
     
     if (res.code === 0) {
       await loadMemoryBanks()

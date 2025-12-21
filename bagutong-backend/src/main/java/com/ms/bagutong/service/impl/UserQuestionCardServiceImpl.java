@@ -576,4 +576,22 @@ public class UserQuestionCardServiceImpl extends ServiceImpl<UserQuestionCardMap
 
         return result;
     }
+
+    @Override
+    public int deleteUserQuestionCardsByBank(Long questionBankId, User loginUser) {
+        ThrowUtils.throwIf(questionBankId == null || questionBankId <= 0, ErrorCode.PARAMS_ERROR, "题库ID不能为空");
+        ThrowUtils.throwIf(loginUser == null, ErrorCode.NOT_LOGIN_ERROR);
+
+        LambdaQueryWrapper<UserQuestionCard> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(UserQuestionCard::getUserId, loginUser.getId())
+                .eq(UserQuestionCard::getQuestionBankId, questionBankId);
+
+        int count = (int) count(queryWrapper);
+        if (count > 0) {
+            boolean result = remove(queryWrapper);
+            ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "删除失败");
+        }
+
+        return count;
+    }
 }

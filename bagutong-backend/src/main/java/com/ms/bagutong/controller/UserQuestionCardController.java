@@ -263,6 +263,17 @@ public class UserQuestionCardController {
         return ResultUtils.success(statsVO);
     }
 
+    @Operation(summary = "根据题库ID删除记忆规划", description = "删除指定题库下的所有用户记忆卡片")
+    @PostMapping("/delete/by-bank")
+    public BaseResponse<Integer> deleteUserQuestionCardsByBank(
+            @Parameter(description = "题库ID", required = true) @RequestParam Long questionBankId,
+            HttpServletRequest request) {
+        ThrowUtils.throwIf(questionBankId == null || questionBankId <= 0, ErrorCode.PARAMS_ERROR, "题库ID不能为空");
+        User loginUser = userService.getLoginUser(request);
+        int count = userQuestionCardService.deleteUserQuestionCardsByBank(questionBankId, loginUser);
+        return ResultUtils.success(count);
+    }
+
     // endregion
 
     /**
