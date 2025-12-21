@@ -39,5 +39,8 @@ public class QuestionBankQueryRequest extends PageRequest implements Serializabl
     @Schema(description = "创建用户ID", example = "1")
     private Long userId;
 
+    @Schema(description = "是否来自智能复习菜单的查询", example = "true")
+    private Boolean fromSmartReview;
+
     private static final long serialVersionUID = 1L;
 }

@@ -123,7 +123,7 @@ public class QuestionBankController {
         Page<QuestionBank> question_bankPage = questionBankService.page(new Page<>(current, size),
                 questionBankService.getQueryWrapper(question_bankQueryRequest));
         // 获取封装类
-        return ResultUtils.success(questionBankService.getQuestionBankVOPage(question_bankPage, request));
+        return ResultUtils.success(questionBankService.getQuestionBankVOPage(question_bankPage, request, question_bankQueryRequest));
     }
 
     @Operation(summary = "分页获取我的题库列表", description = "分页查询当前登录用户创建的题库列表")
@@ -143,7 +143,7 @@ public class QuestionBankController {
         Page<QuestionBank> question_bankPage = questionBankService.page(new Page<>(current, size),
                 questionBankService.getQueryWrapper(question_bankQueryRequest));
         // 获取封装类
-        return ResultUtils.success(questionBankService.getQuestionBankVOPage(question_bankPage, request));
+        return ResultUtils.success(questionBankService.getQuestionBankVOPage(question_bankPage, request, question_bankQueryRequest));
     }
 
     @Operation(summary = "编辑题库", description = "用户编辑自己创建的题库")

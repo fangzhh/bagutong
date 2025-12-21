@@ -50,9 +50,10 @@ public interface QuestionBankService extends IService<QuestionBank> {
      *
      * @param question_bankPage
      * @param request
+     * @param queryRequest
      * @return
      */
-    Page<QuestionBankVO> getQuestionBankVOPage(Page<QuestionBank> question_bankPage, HttpServletRequest request);
+    Page<QuestionBankVO> getQuestionBankVOPage(Page<QuestionBank> question_bankPage, HttpServletRequest request, QuestionBankQueryRequest queryRequest);
 
     /**
      * 添加题库（业务逻辑）

@@ -60,6 +60,11 @@ public class QuestionBankVO implements Serializable {
     private UserVO user;
 
     /**
+     * 当前用户是否已将该题库加入记忆规划
+     */
+    private Boolean inMemoryPlan;
+
+    /**
      * 封装类转对象
      *
      * @param question_bankVO

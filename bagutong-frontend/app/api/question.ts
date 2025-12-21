@@ -38,6 +38,7 @@ export interface QuestionBankVO {
   createTime?: string
   updateTime?: string
   user?: UserVO
+  inMemoryPlan?: boolean
 }
 
 /**
@@ -69,6 +70,7 @@ export interface QuestionBankQueryRequest {
   userId?: number
   sortField?: string
   sortOrder?: string
+  fromSmartReview?: boolean
 }
 
 /**

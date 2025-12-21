@@ -218,7 +218,8 @@
               <h4 class="font-semibold text-gray-900 dark:text-gray-100">{{ bank.title }}</h4>
               <p class="text-sm text-gray-600 dark:text-gray-400">{{ bank.description || '暂无描述' }}</p>
             </div>
-            <PlusCircleOutlined class="text-xl text-blue-500" />
+            <PlusCircleOutlined v-if="!bank.inMemoryPlan" class="text-xl text-blue-500" />
+            <p v-else>已添加</p>
           </div>
         </div>
       </div>
@@ -341,12 +342,13 @@ const loadAvailableBanks = async () => {
       current: 1,
       pageSize: 20,
       title: modalSearchKeyword.value || undefined,
+      fromSmartReview: true,
     })
-    
+
     if (res.code === 0 && res.data) {
       const memoryBankIds = new Set(memoryBanks.value.map(b => b.id))
       availableBanks.value = (res.data.records || []).filter(
-        (bank: QuestionBankVO) => !memoryBankIds.has(Number(bank.id))
+          (bank: QuestionBankVO) => !memoryBankIds.has(Number(bank.id))
       )
     } else {
       availableBanks.value = []

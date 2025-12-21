@@ -10,6 +10,7 @@ import com.ms.bagutong.constant.CommonConstant;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
 import com.ms.bagutong.mapper.QuestionBankMapper;
+import com.ms.bagutong.mapper.UserQuestionCardMapper;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankEditRequest;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankQueryRequest;
@@ -47,6 +48,9 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private UserQuestionCardMapper userQuestionCardMapper;
 
     /**
      * 校验数据
@@ -146,10 +150,11 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
      *
      * @param question_bankPage
      * @param request
+     * @param queryRequest
      * @return
      */
     @Override
-    public Page<QuestionBankVO> getQuestionBankVOPage(Page<QuestionBank> question_bankPage, HttpServletRequest request) {
+    public Page<QuestionBankVO> getQuestionBankVOPage(Page<QuestionBank> question_bankPage, HttpServletRequest request, QuestionBankQueryRequest queryRequest) {
         List<QuestionBank> question_bankList = question_bankPage.getRecords();
         Page<QuestionBankVO> question_bankVOPage = new Page<>(question_bankPage.getCurrent(), question_bankPage.getSize(), question_bankPage.getTotal());
         if (CollUtil.isEmpty(question_bankList)) {
@@ -170,6 +175,30 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
         Map<Long, Boolean> question_bankIdHasThumbMap = new HashMap<>();
         Map<Long, Boolean> question_bankIdHasFavourMap = new HashMap<>();
         User loginUser = userService.getLoginUserPermitNull(request);
+        
+        // 3. 如果是来自智能复习菜单的查询，检查用户是否已将题库加入记忆规划
+        if (queryRequest != null && Boolean.TRUE.equals(queryRequest.getFromSmartReview()) && loginUser != null) {
+            // 获取用户已加入记忆规划的题库ID集合
+            Set<Long> questionBankIdsInMemory = question_bankList.stream()
+                    .map(QuestionBank::getId)
+                    .collect(Collectors.toSet());
+            
+            // 批量查询用户在这些题库中是否有卡片
+            Map<Long, Boolean> bankIdInMemoryMap = new HashMap<>();
+            for (Long bankId : questionBankIdsInMemory) {
+                LambdaQueryWrapper<com.ms.bagutong.model.entity.UserQuestionCard> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(com.ms.bagutong.model.entity.UserQuestionCard::getUserId, loginUser.getId())
+                       .eq(com.ms.bagutong.model.entity.UserQuestionCard::getQuestionBankId, bankId)
+                       .last("LIMIT 1");
+                long count = userQuestionCardMapper.selectCount(wrapper);
+                bankIdInMemoryMap.put(bankId, count > 0);
+            }
+            
+            // 设置inMemoryPlan字段
+            question_bankVOList.forEach(vo -> {
+                vo.setInMemoryPlan(bankIdInMemoryMap.getOrDefault(vo.getId(), false));
+            });
+        }
         // endregion
 
         question_bankVOPage.setRecords(question_bankVOList);
