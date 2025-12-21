@@ -33,11 +33,6 @@ public class QuestionVO implements Serializable {
     private String content;
 
     /**
-     * 创建用户 id
-     */
-    private Long userId;
-
-    /**
      * 创建时间
      */
     private Date createTime;
@@ -51,11 +46,6 @@ public class QuestionVO implements Serializable {
      * 标签列表
      */
     private List<String> tagList;
-
-    /**
-     * 创建用户信息
-     */
-    private UserVO user;
 
     /**
      * 封装类转对象

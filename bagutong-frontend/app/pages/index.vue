@@ -26,7 +26,7 @@
               size="large"
               shape="round"
               class="hero-btn"
-              @click="navigateTo('/question-bank')"
+              @click="navigateTo('/review')"
             >
               <template #icon>
                 <RocketOutlined />

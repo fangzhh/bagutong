@@ -22,8 +22,19 @@
         />
       </div>
 
+      <!-- 加载状态 -->
+      <div v-if="loading" class="text-center py-20">
+        <a-spin size="large" />
+        <p class="text-gray-500 dark:text-gray-400 mt-4">加载中...</p>
+      </div>
+
+      <!-- 空状态 -->
+      <div v-else-if="questions.length === 0" class="text-center py-20">
+        <p class="text-gray-500 dark:text-gray-400">暂无题目</p>
+      </div>
+
       <!-- 题目卡片 -->
-      <div class="question-card">
+      <div v-else class="question-card">
         <div class="flex items-center justify-between mb-6">
           <a-tag :color="currentQuestion.difficulty === 'easy' ? 'green' : currentQuestion.difficulty === 'medium' ? 'orange' : 'red'">
             {{ currentQuestion.difficulty === 'easy' ? '简单' : currentQuestion.difficulty === 'medium' ? '中等' : '困难' }}
@@ -94,7 +105,7 @@
       </div>
 
       <!-- 操作按钮 -->
-      <div class="flex justify-between mt-8">
+      <div v-if="questions.length > 0" class="flex justify-between mt-8">
         <a-button
           size="large"
           :disabled="currentIndex === 0"
@@ -105,11 +116,11 @@
         </a-button>
         <a-button
           size="large"
-          :disabled="currentIndex === totalQuestions - 1"
           @click="handleNext"
         >
-          下一题
-          <RightOutlined />
+          {{ currentIndex === totalQuestions - 1 ? '完成复习' : '下一题' }}
+          <RightOutlined v-if="currentIndex < totalQuestions - 1" />
+          <CheckCircleOutlined v-else />
         </a-button>
       </div>
     </div>
@@ -117,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { message } from 'ant-design-vue'
 import {
   EyeOutlined,
   CheckCircleOutlined,
@@ -126,40 +138,106 @@ import {
   LeftOutlined,
   RightOutlined,
 } from '@ant-design/icons-vue'
+import { getTodayCards, reviewCard, type UserQuestionCardVO } from '~/api/memory'
 
+const loading = ref(false)
 const currentIndex = ref(0)
 const showAnswer = ref(false)
 
-// 模拟题目数据
-const questions = ref([
-  {
-    id: 1,
-    title: '什么是 Java 中的多态？请举例说明。',
-    category: 'Java',
-    difficulty: 'medium',
-    answer: '多态是面向对象编程的三大特性之一，指的是同一个方法调用可以有不同的执行结果。\n\nJava 中的多态主要体现在：\n1. 方法重载（编译时多态）\n2. 方法重写（运行时多态）\n\n示例：\n父类引用指向子类对象，调用被重写的方法时，会执行子类的方法实现。\n\nAnimal animal = new Dog();\nanimal.makeSound(); // 输出狗的叫声',
-  },
-  {
-    id: 2,
-    title: 'Vue 3 中 Composition API 相比 Options API 有什么优势？',
-    category: '前端',
-    difficulty: 'medium',
-    answer: 'Composition API 的主要优势：\n\n1. 更好的代码组织：相关逻辑可以组织在一起\n2. 更好的类型推导：TypeScript 支持更友好\n3. 更好的逻辑复用：通过组合函数实现\n4. 更灵活：不受 this 限制\n5. Tree-shaking 友好：未使用的代码可以被移除',
-  },
-])
+interface PracticeQuestion {
+  cardId: number
+  id: number
+  title: string
+  category: string
+  difficulty: string
+  answer: string
+  tagList?: string[]
+}
+
+const questions = ref<PracticeQuestion[]>([])
 
 const totalQuestions = computed(() => questions.value.length)
-const currentQuestion = computed(() => questions.value[currentIndex.value])
+const currentQuestion = computed(() => questions.value[currentIndex.value] || {
+  cardId: 0,
+  id: 0,
+  title: '',
+  category: '',
+  difficulty: 'medium',
+  answer: '',
+})
 
-const handleFeedback = (level: string) => {
-  // TODO: 记录学习反馈
-  handleNext()
+const loadTodayCards = async () => {
+  loading.value = true
+  try {
+    const res = await getTodayCards()
+    
+    if (res.code === 0 && res.data) {
+      questions.value = res.data.map((card) => ({
+        cardId: card.cardId,
+        id: card.id,
+        title: card.title || '无标题',
+        category: card.tagList?.[0] || '未分类',
+        difficulty: 'medium',
+        answer: card.answer || card.content || '暂无答案',
+        tagList: card.tagList,
+      }))
+      
+      if (questions.value.length === 0) {
+        message.info('今天没有需要复习的题目')
+        setTimeout(() => {
+          navigateTo('/review')
+        }, 1500)
+      }
+    } else {
+      questions.value = []
+      message.info('今天没有需要复习的题目')
+      setTimeout(() => {
+        navigateTo('/review')
+      }, 1500)
+    }
+  } catch (error: any) {
+    console.error('加载今日待复习卡片失败:', error)
+    questions.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleFeedback = async (level: string) => {
+  const currentCard = questions.value[currentIndex.value]
+  if (!currentCard) return
+  
+  // 映射反馈级别到评分：hard(不会)=1, medium(模糊)=2, easy(掌握)=4
+  const ratingMap: Record<string, number> = {
+    hard: 1,
+    medium: 2,
+    easy: 4,
+  }
+  
+  const rating = ratingMap[level]
+  if (!rating) {
+    console.error('未知的反馈级别:', level)
+    return
+  }
+  
+  try {
+    await reviewCard(currentCard.cardId, rating)
+    handleNext()
+  } catch (error) {
+    console.error('提交复习反馈失败:', error)
+    message.error('提交反馈失败，请重试')
+  }
 }
 
 const handleNext = () => {
   if (currentIndex.value < totalQuestions.value - 1) {
     currentIndex.value++
     showAnswer.value = false
+  } else {
+    message.success('今日复习已完成！')
+    setTimeout(() => {
+      navigateTo('/review')
+    }, 1500)
   }
 }
 
@@ -169,6 +247,10 @@ const handlePrevious = () => {
     showAnswer.value = false
   }
 }
+
+onMounted(() => {
+  loadTodayCards()
+})
 </script>
 
 <style scoped>

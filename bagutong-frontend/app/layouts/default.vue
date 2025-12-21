@@ -32,14 +32,14 @@
               题库
             </NuxtLink>
             <NuxtLink
-              to="/practice"
+              to="/review"
               class="nav-link"
               :class="{
-                'nav-link-active': $route.path.startsWith('/practice'),
+                'nav-link-active': $route.path.startsWith('/review') || $route.path.startsWith('/memory'),
               }"
             >
               <ReadOutlined class="mr-1" />
-              背题
+              智能复习
             </NuxtLink>
           </div>
 
@@ -176,12 +176,12 @@
             题库
           </NuxtLink>
           <NuxtLink
-            to="/practice"
+            to="/review"
             class="mobile-nav-link"
             @click="mobileMenuOpen = false"
           >
             <ReadOutlined class="mr-2" />
-            背题
+            智能复习
           </NuxtLink>
         </div>
       </nav>
@@ -334,6 +334,7 @@ import {
   SearchOutlined,
   BulbOutlined,
   BulbFilled,
+  HeartOutlined,
 } from "@ant-design/icons-vue";
 import { vAutoAnimate } from "@formkit/auto-animate/vue";
 

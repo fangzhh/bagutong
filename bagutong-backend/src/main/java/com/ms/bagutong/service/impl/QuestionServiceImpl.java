@@ -142,13 +142,13 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         // todo 可以根据需要为封装对象补充值，不需要的内容可以删除
         // region 可选
         // 1. 关联查询用户信息
-        Long userId = question.getUserId();
-        User user = null;
-        if (userId != null && userId > 0) {
-            user = userService.getById(userId);
-        }
-        UserVO userVO = userService.getUserVO(user);
-        questionVO.setUser(userVO);
+//        Long userId = question.getUserId();
+//        User user = null;
+//        if (userId != null && userId > 0) {
+//            user = userService.getById(userId);
+//        }
+//        UserVO userVO = userService.getUserVO(user);
+//        questionVO.setUser(userVO);
         // endregion
 
         return questionVO;
