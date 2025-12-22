@@ -18,19 +18,11 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class QuestionBankQuestionQueryRequest extends PageRequest implements Serializable {
-
-    @Schema(description = "关联ID", example = "1")
-    private Long id;
-
-    @Schema(description = "排除的关联ID", example = "1")
-    private Long notId;
-
     @Schema(description = "题库ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long questionBankId;
 
     @Schema(description = "用户ID", example = "1")
     private Long userId;
-
 
     private static final long serialVersionUID = 1L;
 }

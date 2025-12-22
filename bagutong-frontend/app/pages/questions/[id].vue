@@ -437,8 +437,9 @@ const nextQuestion = computed(() => {
 const loadQuestionList = async () => {
   try {
     const res = await listQuestionByPage({
+      questionBankId: Number(questionId.value),
       current: 1,
-      pageSize: 100,
+      pageSize: 20,
     })
     
     if (res.code === 0 && res.data) {

@@ -33,6 +33,11 @@ public class QuestionVO implements Serializable {
     private String content;
 
     /**
+     * 答案
+     */
+    private String answer;
+
+    /**
      * 创建时间
      */
     private Date createTime;

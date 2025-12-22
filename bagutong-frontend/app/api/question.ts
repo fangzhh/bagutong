@@ -56,6 +56,7 @@ export interface QuestionQueryRequest {
   userId?: number
   sortField?: string
   sortOrder?: string
+  questionBankId?: number
 }
 
 /**
