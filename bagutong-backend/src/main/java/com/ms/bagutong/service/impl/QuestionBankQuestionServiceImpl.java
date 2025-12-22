@@ -23,7 +23,9 @@ public class QuestionBankQuestionServiceImpl extends ServiceImpl<QuestionBankQue
 
     @Override
     public QueryWrapper<QuestionBankQuestion> getQueryWrapper(QuestionBankQuestionQueryRequest question_bank_questionQueryRequest) {
-        return null;
+        QueryWrapper<QuestionBankQuestion> queryWrapper = new QueryWrapper<QuestionBankQuestion>();
+        queryWrapper.eq("question_bank_id", question_bank_questionQueryRequest.getQuestionBankId());
+        return queryWrapper;
     }
 
     @Override

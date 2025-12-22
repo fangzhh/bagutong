@@ -384,7 +384,7 @@ const loadQuestions = async () => {
       current: 1,
       pageSize: 20, // 后端可能有分页限制
     }
-    const res = await listQuestionBankQuestionByPage(bankId.value, requestParams)
+    const res = await listQuestionBankQuestionByPage(Number(bankId.value), requestParams)
     if (res.code === 0 && res.data) {
       questions.value = res.data.records || []
     }
@@ -481,7 +481,7 @@ const handleTableChange: TableProps['onChange'] = (pag) => {
 
 // 点击题目
 const handleQuestionClick = (record: any) => {
-  router.push(`/questions/${record.id}`)
+  router.push(`/questions/${record.id}?bankId=${bankId.value}`)
 }
 
 // 练习题目

@@ -409,7 +409,7 @@ const handleCategoryClick = (value: string) => {
 
 // 跳转到背题页面
 const goToPractice = () => {
-  navigateTo('/recite')
+  navigateTo('/review')
 }
 
 // 分页变化

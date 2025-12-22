@@ -344,7 +344,7 @@ import {
   SmileOutlined,
   EditOutlined,
 } from '@ant-design/icons-vue'
-import { getQuestionById, listQuestionByPage, type QuestionVO } from '~/api/question'
+import { getQuestionById, listQuestionBankQuestionByPage, type QuestionVO } from '~/api/question'
 
 const route = useRoute()
 const router = useRouter()
@@ -352,6 +352,9 @@ const router = useRouter()
 // 获取题目ID
 const questionId = computed(() => String(route.params.id))
 const currentQuestionId = computed(() => String(route.params.id))
+
+// 获取查询参数 bankId
+const bankId = computed(() => route.query.bankId)
 
 // 用户登录状态
 const currentUser = ref<any>(null)
@@ -436,11 +439,11 @@ const nextQuestion = computed(() => {
 // 加载题目列表
 const loadQuestionList = async () => {
   try {
-    const res = await listQuestionByPage({
-      questionBankId: Number(questionId.value),
+    const requestParams = {
       current: 1,
-      pageSize: 20,
-    })
+      pageSize: 20, // 后端可能有分页限制
+    }
+    const res = await listQuestionBankQuestionByPage(Number(bankId.value), requestParams)
     
     if (res.code === 0 && res.data) {
       questionList.value = res.data.records || []
@@ -504,7 +507,7 @@ const handleSearchQuestion = () => {
 
 // 导航到指定题目
 const navigateToQuestion = (id: string | number) => {
-  router.push(`/questions/${id}`)
+  router.push(`/questions/${id}?bankId=${bankId.value}`)
 }
 
 // 提交评论
@@ -528,7 +531,7 @@ const submitComment = () => {
 
 // 返回上一页
 const handleBack = () => {
-  router.back()
+  router.push(`/question-bank`);
 }
 
 // 获取难度颜色
