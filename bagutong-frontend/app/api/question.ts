@@ -105,6 +105,7 @@ export interface QuestionBankAddRequest {
   title: string
   description?: string
   picture?: string
+  isPublic?: number
 }
 
 /**

@@ -25,6 +25,8 @@ public class QuestionBankAddRequest implements Serializable {
     @Schema(description = "题库封面图片URL", example = "https://example.com/cover.jpg")
     private String picture;
 
+    @Schema(description = "题库是否公开", example = "0")
+    private Integer isPublic;
 
     private static final long serialVersionUID = 1L;
 }

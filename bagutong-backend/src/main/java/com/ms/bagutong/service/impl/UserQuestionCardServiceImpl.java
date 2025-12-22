@@ -44,7 +44,10 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -295,7 +298,7 @@ public class UserQuestionCardServiceImpl extends ServiceImpl<UserQuestionCardMap
             throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
         }
         // 获取/生成 调度器 默认
-        Scheduler scheduler = Scheduler.builder().build();
+        Scheduler scheduler = Scheduler.builder().maximumInterval(7).build();
         // 查询相关卡片信息
         UserQuestionCard questionCard = getById(userQuestionCardReviewRequest.getId());
         Card card = Card.fromJson(questionCard.getFsrsCardJson());
@@ -508,7 +511,10 @@ public class UserQuestionCardServiceImpl extends ServiceImpl<UserQuestionCardMap
     public List<UserQuestionCard> getTodayDueCards(Long userId, Long questionBankId) {
         ThrowUtils.throwIf(userId == null || userId <= 0, ErrorCode.PARAMS_ERROR, "用户ID不能为空");
 
-        Instant now = Instant.now();
+        Instant endOfToday = LocalDate.now(ZoneId.systemDefault())
+                .atTime(23, 59, 59)
+                .atZone(ZoneId.systemDefault())
+                .toInstant();
 
         com.ms.bagutong.model.entity.UserLearningSettings globalSettings = userLearningSettingsService.getGlobalSettings(userId);
 
@@ -524,7 +530,7 @@ public class UserQuestionCardServiceImpl extends ServiceImpl<UserQuestionCardMap
         LambdaQueryWrapper<UserQuestionCard> reviewQuery = new LambdaQueryWrapper<>();
         reviewQuery.eq(UserQuestionCard::getUserId, userId)
                 .eq(UserQuestionCard::getQueueStatus, 2)
-                .le(UserQuestionCard::getDueDate, now)
+                .le(UserQuestionCard::getDueDate, endOfToday)
                 .orderByAsc(UserQuestionCard::getDueDate);
 
         if (questionBankId != null && questionBankId > 0) {
@@ -542,7 +548,7 @@ public class UserQuestionCardServiceImpl extends ServiceImpl<UserQuestionCardMap
             LambdaQueryWrapper<UserQuestionCard> learningQuery = new LambdaQueryWrapper<>();
             learningQuery.eq(UserQuestionCard::getUserId, userId)
                     .eq(UserQuestionCard::getQueueStatus, 1)
-                    .le(UserQuestionCard::getDueDate, now)
+                    .le(UserQuestionCard::getDueDate, endOfToday)
                     .orderByAsc(UserQuestionCard::getDueDate);
 
             if (questionBankId != null && questionBankId > 0) {

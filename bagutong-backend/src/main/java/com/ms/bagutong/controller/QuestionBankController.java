@@ -113,17 +113,26 @@ public class QuestionBankController {
     @Operation(summary = "分页获取题库视图列表", description = "分页查询题库列表，支持多条件筛选")
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<QuestionBankVO>> listQuestionBankVOByPage(
-            @Parameter(description = "题库查询请求参数", required = true) @RequestBody QuestionBankQueryRequest question_bankQueryRequest,
+            @Parameter(description = "题库查询请求参数", required = true) @RequestBody QuestionBankQueryRequest questionBankQueryRequest,
             HttpServletRequest request) {
-        long current = question_bankQueryRequest.getCurrent();
-        long size = question_bankQueryRequest.getPageSize();
+        long current = questionBankQueryRequest.getCurrent();
+        long size = questionBankQueryRequest.getPageSize();
         // 限制爬虫
         ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
+        // 判断是否为查询自己的题库
+        if (questionBankQueryRequest.getIsMyBank()) {
+            User loginUser = userService.getLoginUser(request);
+            questionBankQueryRequest.setUserId(loginUser.getId());
+        }
         // 查询数据库
         Page<QuestionBank> question_bankPage = questionBankService.page(new Page<>(current, size),
-                questionBankService.getQueryWrapper(question_bankQueryRequest));
+                questionBankService.getQueryWrapper(questionBankQueryRequest));
+
+        Page<QuestionBankVO> questionBankVOPage = questionBankService.getQuestionBankVOPage(question_bankPage, request, questionBankQueryRequest);
+
+
         // 获取封装类
-        return ResultUtils.success(questionBankService.getQuestionBankVOPage(question_bankPage, request, question_bankQueryRequest));
+        return ResultUtils.success(questionBankVOPage);
     }
 
     @Operation(summary = "分页获取我的题库列表", description = "分页查询当前登录用户创建的题库列表")

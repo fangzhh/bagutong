@@ -162,6 +162,12 @@
             placeholder="请输入封面图片URL"
           />
         </a-form-item>
+        <a-form-item label="可见范围" required>
+          <a-radio-group v-model:value="createForm.isPublic">
+            <a-radio :value="1">公开</a-radio>
+            <a-radio :value="0">个人</a-radio>
+          </a-radio-group>
+        </a-form-item>
       </a-form>
     </a-modal>
   </div>
@@ -233,6 +239,7 @@ const createForm = ref<QuestionBankAddRequest>({
   title: '',
   description: '',
   picture: '',
+  isPublic: 1,
 })
 
 // 图标映射（根据题库标题关键词匹配）
@@ -328,6 +335,7 @@ const loadQuestionBanks = async () => {
       current: pagination.value.current,
       pageSize: pagination.value.pageSize,
       title: searchKeyword.value || undefined,
+      isMyBank: activeTab.value === 'my',
     }
 
     const res = await apiFunc(requestParams)
@@ -460,6 +468,7 @@ const handleCreateQuestionBank = async () => {
         title: '',
         description: '',
         picture: '',
+        isPublic: 1,
       }
       // 切换到"我的题库"标签页
       activeTab.value = 'my'

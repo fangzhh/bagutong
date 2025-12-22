@@ -24,6 +24,7 @@ import com.ms.bagutong.service.UserService;
 import com.ms.bagutong.utils.SqlUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -78,35 +79,34 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
     /**
      * 获取查询条件
      *
-     * @param question_bankQueryRequest
+     * @param questionBankQueryRequest
      * @return
      */
     @Override
-    public QueryWrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest question_bankQueryRequest) {
+    public QueryWrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest questionBankQueryRequest) {
         QueryWrapper<QuestionBank> queryWrapper = new QueryWrapper<>();
-        if (question_bankQueryRequest == null) {
+        if (questionBankQueryRequest == null) {
             return queryWrapper;
         }
-        // todo 从对象中取值
-        Long id = question_bankQueryRequest.getId();
-        Long notId = question_bankQueryRequest.getNotId();
-        String title = question_bankQueryRequest.getTitle();
-        String searchText = question_bankQueryRequest.getSearchText();
-        String sortField = question_bankQueryRequest.getSortField();
-        String sortOrder = question_bankQueryRequest.getSortOrder();
-        Long userId = question_bankQueryRequest.getUserId();
+        String title = questionBankQueryRequest.getTitle();
+        String searchText = questionBankQueryRequest.getSearchText();
+        String sortField = questionBankQueryRequest.getSortField();
+        String sortOrder = questionBankQueryRequest.getSortOrder();
+        Long userId = questionBankQueryRequest.getUserId();
         // todo 补充需要的查询条件
         // 从多字段中搜索
         if (StringUtils.isNotBlank(searchText)) {
             // 需要拼接查询条件
             queryWrapper.and(qw -> qw.like("title", searchText).or().like("description", searchText));
         }
+        if (questionBankQueryRequest.getUserId()!=null) {
+            queryWrapper.eq("user_id", userId);
+        } else {
+            queryWrapper.eq("is_public", 1);
+        }
+
         // 模糊查询
         queryWrapper.like(StringUtils.isNotBlank(title), "title", title);
-        // 精确查询
-        queryWrapper.ne(ObjectUtils.isNotEmpty(notId), "id", notId);
-        queryWrapper.eq(ObjectUtils.isNotEmpty(id), "id", id);
-        queryWrapper.eq(ObjectUtils.isNotEmpty(userId), "userId", userId);
         // 排序规则
         if (SqlUtils.validSortField(sortField)) {
             boolean isAsc = sortOrder.equals(CommonConstant.SORT_ORDER_ASC);

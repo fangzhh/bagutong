@@ -31,10 +31,10 @@ public interface QuestionBankService extends IService<QuestionBank> {
     /**
      * 获取查询条件
      *
-     * @param question_bankQueryRequest
+     * @param questionBankQueryRequest
      * @return
      */
-    QueryWrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest question_bankQueryRequest);
+    QueryWrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest questionBankQueryRequest);
 
     /**
      * 获取题库封装

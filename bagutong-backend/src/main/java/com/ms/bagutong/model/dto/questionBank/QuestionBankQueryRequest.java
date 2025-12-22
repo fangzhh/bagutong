@@ -17,13 +17,6 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class QuestionBankQueryRequest extends PageRequest implements Serializable {
-
-    @Schema(description = "题库ID", example = "1")
-    private Long id;
-
-    @Schema(description = "排除的题库ID", example = "1")
-    private Long notId;
-
     @Schema(description = "搜索关键词（标题或描述）", example = "Java")
     private String searchText;
 
@@ -33,14 +26,14 @@ public class QuestionBankQueryRequest extends PageRequest implements Serializabl
     @Schema(description = "题库描述", example = "包含Java基础、集合、并发等常见面试题")
     private String description;
 
-    @Schema(description = "题库封面图片URL", example = "https://example.com/cover.jpg")
-    private String picture;
-
-    @Schema(description = "创建用户ID", example = "1")
-    private Long userId;
-
     @Schema(description = "是否来自智能复习菜单的查询", example = "true")
     private Boolean fromSmartReview;
+
+    @Schema(description = "是否来自我的题库", example = "true")
+    private Boolean isMyBank;
+
+    @Schema(description = "用户ID", example = "1")
+    private Long userId;
 
     private static final long serialVersionUID = 1L;
 }

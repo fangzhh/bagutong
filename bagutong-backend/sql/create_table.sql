@@ -40,6 +40,7 @@ create table if not exists question_bank
     create_time datetime default CURRENT_TIMESTAMP not null comment '创建时间',
     update_time datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
     is_delete tinyint default 0 not null comment '是否删除',
+    isPublic tinyint default 0 not null comment '是否公开',
     index idx_title (title),
     index idx_user_id (user_id)
 ) comment '题库表' collate = utf8mb4_unicode_ci;

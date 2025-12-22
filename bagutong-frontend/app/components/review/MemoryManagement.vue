@@ -22,7 +22,7 @@
         <template #icon>
           <PlusOutlined />
         </template>
-        添加题库到记忆
+        添加题库到记忆规划
       </a-button>
     </div>
 

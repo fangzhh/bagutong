@@ -78,4 +78,10 @@ public class QuestionBank {
     @TableField(value = "is_delete")
     @TableLogic
     private Integer isDelete;
+
+    /**
+     * 是否公开
+     */
+    @TableField(value = "is_public")
+    private Integer isPublic;
 }
