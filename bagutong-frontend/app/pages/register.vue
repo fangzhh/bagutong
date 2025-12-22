@@ -10,8 +10,25 @@
         <p class="text-gray-600 dark:text-gray-400 transition-colors duration-300 text-sm">开启你的高效学习之旅</p>
       </div>
 
-      <!-- 注册表单 -->
+      <!-- Tab 切换 -->
+      <div class="tab-container mb-8">
+        <button
+          :class="['tab-item', { active: registerMode === 'phone' }]"
+          @click="registerMode = 'phone'"
+        >
+          手机注册
+        </button>
+        <button
+          :class="['tab-item', { active: registerMode === 'email' }]"
+          @click="registerMode = 'email'"
+        >
+          邮箱注册
+        </button>
+      </div>
+
+      <!-- 手机注册表单 -->
       <a-form
+        v-if="registerMode === 'phone'"
         :model="registerForm"
         :rules="rules"
         @finish="handleRegister"
@@ -123,6 +140,113 @@
           </NuxtLink>
         </div>
       </a-form>
+
+      <!-- 邮箱注册表单 -->
+      <a-form
+        v-if="registerMode === 'email'"
+        :model="emailRegisterForm"
+        :rules="emailRules"
+        @finish="handleEmailRegister"
+      >
+        <!-- 邮箱 -->
+        <a-form-item name="email">
+          <a-input
+            v-model:value="emailRegisterForm.email"
+            size="large"
+            placeholder="请输入邮箱地址"
+            class="input-apple"
+          >
+            <template #prefix>
+              <MailOutlined class="text-gray-400" />
+            </template>
+          </a-input>
+        </a-form-item>
+
+        <!-- 验证码 -->
+        <a-form-item name="verifyCode">
+          <div class="flex gap-2">
+            <a-input
+              v-model:value="emailRegisterForm.verifyCode"
+              size="large"
+              placeholder="请输入验证码"
+              class="input-apple flex-1"
+            />
+            <a-button
+              size="large"
+              class="verify-btn"
+              :disabled="emailVerifyCodeSent && emailVerifyCountdown > 0"
+              @click="sendEmailVerifyCode"
+            >
+              {{ emailVerifyCountdown > 0 ? `${emailVerifyCountdown}s` : '获取验证码' }}
+            </a-button>
+          </div>
+        </a-form-item>
+
+        <!-- 密码 -->
+        <a-form-item name="userPassword">
+          <a-input-password
+            v-model:value="emailRegisterForm.userPassword"
+            size="large"
+            placeholder="请输入密码（8-20位）"
+            class="input-apple"
+          >
+            <template #prefix>
+              <LockOutlined class="text-gray-400" />
+            </template>
+          </a-input-password>
+        </a-form-item>
+
+        <!-- 确认密码 -->
+        <a-form-item name="checkPassword">
+          <a-input-password
+            v-model:value="emailRegisterForm.checkPassword"
+            size="large"
+            placeholder="请再次输入密码"
+            class="input-apple"
+          >
+            <template #prefix>
+              <SafetyOutlined class="text-gray-400" />
+            </template>
+          </a-input-password>
+        </a-form-item>
+
+        <!-- 用户协议 -->
+        <a-form-item>
+          <div class="flex items-start">
+            <a-checkbox v-model:checked="agreeTerms" class="mt-1 dark:text-gray-300">
+              <span class="text-xs text-gray-600 dark:text-gray-400 transition-colors duration-300">
+                我已阅读并同意
+                <a href="#" class="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors">《用户协议》</a>
+                和
+                <a href="#" class="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors">《隐私政策》</a>
+              </span>
+            </a-checkbox>
+          </div>
+        </a-form-item>
+
+        <!-- 注册按钮 -->
+        <a-form-item>
+          <a-button
+            type="primary"
+            html-type="submit"
+            size="large"
+            block
+            :loading="loading"
+            :disabled="!agreeTerms"
+            class="register-btn"
+          >
+            注册
+          </a-button>
+        </a-form-item>
+
+        <!-- 登录链接 -->
+        <div class="text-center mt-6">
+          <span class="text-gray-600 dark:text-gray-400 transition-colors duration-300 text-sm">已有账号？</span>
+          <NuxtLink to="/login" class="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 ml-1 transition-colors text-sm font-semibold">
+            立即登录
+          </NuxtLink>
+        </div>
+      </a-form>
     </div>
   </div>
 </template>
@@ -130,12 +254,17 @@
 <script setup lang="ts">
 import { reactive, ref, onUnmounted } from 'vue'
 import { message } from 'ant-design-vue'
-import {
-  LockOutlined,
-  SafetyOutlined,
+import { 
+  LockOutlined, 
+  SafetyOutlined, 
+  MailOutlined, 
 } from '@ant-design/icons-vue'
 import type { Rule } from 'ant-design-vue/es/form'
-import { userRegister } from '~/api/user'
+import { 
+  userRegister, 
+  sendEmailCode, 
+  emailRegister 
+} from '~/api/user'
 
 // 设置页面元数据
 definePageMeta({
@@ -144,6 +273,7 @@ definePageMeta({
 
 const loading = ref(false)
 const agreeTerms = ref(false)
+const registerMode = ref<'phone' | 'email'>('phone')
 
 // 注册表单
 const registerForm = reactive({
@@ -158,6 +288,19 @@ const registerForm = reactive({
 const verifyCodeSent = ref(false)
 const verifyCountdown = ref(0)
 let countdownTimer: NodeJS.Timeout | null = null
+
+// 邮箱注册表单
+const emailRegisterForm = reactive({
+  email: '',
+  verifyCode: '',
+  userPassword: '',
+  checkPassword: '',
+})
+
+// 邮箱验证码倒计时
+const emailVerifyCodeSent = ref(false)
+const emailVerifyCountdown = ref(0)
+let emailCountdownTimer: NodeJS.Timeout | null = null
 
 // 自定义验证规则
 const validatePassword = async (_rule: any, value: string) => {
@@ -183,6 +326,29 @@ const validateCheckPassword = async (_rule: any, value: string) => {
   return Promise.resolve()
 }
 
+const validateEmailPassword = async (_rule: any, value: string) => {
+  if (value === '') {
+    return Promise.reject('请输入密码')
+  }
+  if (value.length < 8) {
+    return Promise.reject('密码长度不能小于 8 位')
+  }
+  if (value.length > 20) {
+    return Promise.reject('密码长度不能大于 20 位')
+  }
+  return Promise.resolve()
+}
+
+const validateEmailCheckPassword = async (_rule: any, value: string) => {
+  if (value === '') {
+    return Promise.reject('请再次输入密码')
+  }
+  if (value !== emailRegisterForm.userPassword) {
+    return Promise.reject('两次输入的密码不一致')
+  }
+  return Promise.resolve()
+}
+
 // 表单验证规则
 const rules: Record<string, Rule[]> = {
   phone: [
@@ -198,6 +364,24 @@ const rules: Record<string, Rule[]> = {
   ],
   checkPassword: [
     { required: true, validator: validateCheckPassword, trigger: 'blur' },
+  ],
+}
+
+// 邮箱注册表单验证规则
+const emailRules: Record<string, Rule[]> = {
+  email: [
+    { required: true, message: '请输入邮箱地址', trigger: 'blur' },
+    { type: 'email', message: '请输入有效的邮箱地址', trigger: 'blur' },
+  ],
+  verifyCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { len: 6, message: '验证码为6位', trigger: 'blur' },
+  ],
+  userPassword: [
+    { required: true, validator: validateEmailPassword, trigger: 'blur' },
+  ],
+  checkPassword: [
+    { required: true, validator: validateEmailCheckPassword, trigger: 'blur' },
   ],
 }
 
@@ -267,10 +451,74 @@ const handleRegister = async () => {
   }
 }
 
+// 发送邮箱验证码
+const sendEmailVerifyCode = async () => {
+  if (!emailRegisterForm.email) {
+    message.warning('请先输入邮箱地址')
+    return
+  }
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailPattern.test(emailRegisterForm.email)) {
+    message.warning('请输入有效的邮箱地址')
+    return
+  }
+
+  try {
+    // 调用发送验证码API
+    await sendEmailCode({ email: emailRegisterForm.email, type: 'register' })
+    emailVerifyCodeSent.value = true
+    emailVerifyCountdown.value = 60
+
+    emailCountdownTimer = setInterval(() => {
+      emailVerifyCountdown.value--
+      if (emailVerifyCountdown.value <= 0) {
+        if (emailCountdownTimer) {
+          clearInterval(emailCountdownTimer)
+          emailCountdownTimer = null
+        }
+        emailVerifyCodeSent.value = false
+      }
+    }, 1000)
+  } catch (error) {
+    console.error('发送验证码失败:', error)
+  }
+}
+
+// 处理邮箱注册
+const handleEmailRegister = async () => {
+  if (!agreeTerms.value) {
+    message.warning('请先阅读并同意用户协议和隐私政策')
+    return
+  }
+
+  loading.value = true
+  try {
+    const res = await emailRegister({
+      email: emailRegisterForm.email,
+      verifyCode: emailRegisterForm.verifyCode,
+      userPassword: emailRegisterForm.userPassword,
+      checkPassword: emailRegisterForm.checkPassword,
+    })
+
+    if (res.code === 0) {
+      setTimeout(() => {
+        navigateTo('/login')
+      }, 1500)
+    }
+  } catch (error) {
+    console.error('注册失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
 // 清理倒计时
 onUnmounted(() => {
   if (countdownTimer) {
     clearInterval(countdownTimer)
+  }
+  if (emailCountdownTimer) {
+    clearInterval(emailCountdownTimer)
   }
 })
 </script>
@@ -409,6 +657,65 @@ onUnmounted(() => {
 .register-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Tab 容器 */
+.tab-container {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.dark .tab-container {
+  border-bottom-color: #747e8e;
+}
+
+.tab-item {
+  flex: 1;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: none;
+  border: none;
+  position: relative;
+}
+
+.tab-item:hover {
+  color: #666;
+}
+
+.dark .tab-item:hover {
+  color: #999;
+}
+
+.tab-item.active {
+  color: #3b82f6;
+}
+
+.dark .tab-item.active {
+  color: #60a5fa;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #3b82f6;
+  transition: all 0.3s ease;
+}
+
+.dark .tab-item.active::after {
+  background: #60a5fa;
 }
 </style>
 

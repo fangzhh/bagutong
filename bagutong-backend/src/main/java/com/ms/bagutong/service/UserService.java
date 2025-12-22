@@ -127,4 +127,23 @@ public interface UserService extends IService<User> {
      */
     LoginUserVO userLoginByPhone(String phone, HttpServletRequest request);
 
+    /**
+     * 用户邮箱注册
+     *
+     * @param email         邮箱地址
+     * @param userPassword  用户密码
+     * @param checkPassword 校验密码
+     * @return 新用户 id
+     */
+    long userRegisterByEmail(String email, String userPassword, String checkPassword);
+
+    /**
+     * 用户邮箱登录（自动注册）
+     *
+     * @param email   邮箱地址
+     * @param request HTTP请求
+     * @return 脱敏后的用户信息
+     */
+    LoginUserVO userLoginByEmail(String email, HttpServletRequest request);
+
 }
