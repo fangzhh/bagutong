@@ -65,6 +65,11 @@ public class QuestionBankVO implements Serializable {
     private Boolean inMemoryPlan;
 
     /**
+     * 题库中的题目数量
+     */
+    private Long questionCount;
+
+    /**
      * 封装类转对象
      *
      * @param question_bankVO

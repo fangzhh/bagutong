@@ -10,6 +10,7 @@ import com.ms.bagutong.constant.CommonConstant;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
 import com.ms.bagutong.mapper.QuestionBankMapper;
+import com.ms.bagutong.mapper.QuestionBankQuestionMapper;
 import com.ms.bagutong.mapper.UserQuestionCardMapper;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankEditRequest;
@@ -52,6 +53,9 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
 
     @Resource
     private UserQuestionCardMapper userQuestionCardMapper;
+
+    @Resource
+    private QuestionBankQuestionMapper questionBankQuestionMapper;
 
     /**
      * 校验数据
@@ -199,6 +203,23 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
                 vo.setInMemoryPlan(bankIdInMemoryMap.getOrDefault(vo.getId(), false));
             });
         }
+        
+        // 4. 批量查询每个题库的题目数量
+        Set<Long> questionBankIds = question_bankList.stream()
+                .map(QuestionBank::getId)
+                .collect(Collectors.toSet());
+        Map<Long, Long> bankIdQuestionCountMap = new HashMap<>();
+        for (Long bankId : questionBankIds) {
+            LambdaQueryWrapper<com.ms.bagutong.model.entity.QuestionBankQuestion> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(com.ms.bagutong.model.entity.QuestionBankQuestion::getQuestionBankId, bankId);
+            long questionCount = questionBankQuestionMapper.selectCount(wrapper);
+            bankIdQuestionCountMap.put(bankId, questionCount);
+        }
+        
+        // 设置questionCount字段
+        question_bankVOList.forEach(vo -> {
+            vo.setQuestionCount(bankIdQuestionCountMap.getOrDefault(vo.getId(), 0L));
+        });
         // endregion
 
         question_bankVOPage.setRecords(question_bankVOList);

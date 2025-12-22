@@ -63,7 +63,7 @@
             <div :class="`bank-icon ${bank.color}`">
               <component :is="bank.icon" class="text-2xl" />
             </div>
-            <a-tag :color="bank.tagColor">{{ bank.count }} 题</a-tag>
+            <a-tag :color="bank.tagColor">{{ bank.questionCount }} 题</a-tag>
           </div>
 
           <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2 transition-colors duration-300">
