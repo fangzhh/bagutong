@@ -12,6 +12,9 @@ import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
 import com.ms.bagutong.model.dto.sms.SendSmsRequest;
 import com.ms.bagutong.model.dto.sms.SmsLoginRequest;
+import com.ms.bagutong.model.dto.email.SendEmailRequest;
+import com.ms.bagutong.model.dto.email.EmailLoginRequest;
+import com.ms.bagutong.model.dto.email.EmailRegisterRequest;
 import com.ms.bagutong.model.dto.user.UserAddRequest;
 import com.ms.bagutong.model.dto.user.UserLoginRequest;
 import com.ms.bagutong.model.dto.user.UserQueryRequest;
@@ -22,6 +25,7 @@ import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.LoginUserVO;
 import com.ms.bagutong.model.vo.UserVO;
 import com.ms.bagutong.service.SmsService;
+import com.ms.bagutong.service.EmailService;
 import com.ms.bagutong.service.UserService;
 
 import java.util.List;
@@ -64,6 +68,9 @@ public class UserController {
 
     @Resource
     private SmsService smsService;
+
+    @Resource
+    private EmailService emailService;
 
     @Resource
     private WxOpenConfig wxOpenConfig;
@@ -168,6 +175,74 @@ public class UserController {
         // 2. 根据手机号查询或创建用户并登录
         LoginUserVO loginUserVO = userService.userLoginByPhone(phone, request);
         return ResultUtils.success(loginUserVO);
+    }
+
+    /**
+     * 发送邮箱验证码
+     */
+    @Operation(summary = "发送邮箱验证码", description = "向指定邮箱发送验证码")
+    @PostMapping("/email/send")
+    public BaseResponse<Boolean> sendEmailCode(
+            @Parameter(description = "发送邮箱验证码请求参数", required = true) @RequestBody SendEmailRequest sendEmailRequest) {
+        if (sendEmailRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        String email = sendEmailRequest.getEmail();
+        String type = sendEmailRequest.getType();
+        if (StringUtils.isAnyBlank(email, type)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱地址和验证码类型不能为空");
+        }
+        boolean result = emailService.sendVerifyCode(email, type);
+        return ResultUtils.success(result);
+    }
+
+    /**
+     * 邮箱验证码登录
+     */
+    @Operation(summary = "邮箱验证码登录", description = "使用邮箱和验证码进行登录")
+    @PostMapping("/login/email")
+    public BaseResponse<LoginUserVO> emailLogin(
+            @Parameter(description = "邮箱登录请求参数", required = true) @RequestBody EmailLoginRequest emailLoginRequest,
+            HttpServletRequest request) {
+        if (emailLoginRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        String email = emailLoginRequest.getEmail();
+        String code = emailLoginRequest.getCode();
+        if (StringUtils.isAnyBlank(email, code)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱地址和验证码不能为空");
+        }
+        // 1. 验证邮箱验证码
+        boolean verified = emailService.verifyCode(email, code, "login");
+        ThrowUtils.throwIf(!verified, ErrorCode.PARAMS_ERROR, "验证码错误");
+        // 2. 根据邮箱查询或创建用户并登录
+        LoginUserVO loginUserVO = userService.userLoginByEmail(email, request);
+        return ResultUtils.success(loginUserVO);
+    }
+
+    /**
+     * 邮箱注册
+     */
+    @Operation(summary = "邮箱注册", description = "使用邮箱注册新账号")
+    @PostMapping("/register/email")
+    public BaseResponse<Long> emailRegister(
+            @Parameter(description = "邮箱注册请求参数", required = true) @RequestBody EmailRegisterRequest emailRegisterRequest) {
+        if (emailRegisterRequest == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        String email = emailRegisterRequest.getEmail();
+        String verifyCode = emailRegisterRequest.getVerifyCode();
+        String userPassword = emailRegisterRequest.getUserPassword();
+        String checkPassword = emailRegisterRequest.getCheckPassword();
+        if (StringUtils.isAnyBlank(email, verifyCode, userPassword, checkPassword)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数不能为空");
+        }
+        // 1. 验证邮箱验证码
+        boolean verified = emailService.verifyCode(email, verifyCode, "register");
+        ThrowUtils.throwIf(!verified, ErrorCode.PARAMS_ERROR, "验证码错误");
+        // 2. 注册用户
+        long result = userService.userRegisterByEmail(email, userPassword, checkPassword);
+        return ResultUtils.success(result);
     }
 
     @Operation(summary = "用户注销", description = "退出当前登录状态")

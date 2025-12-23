@@ -71,13 +71,19 @@
           :class="['tab-item', { active: loginMode === 'sms' }]"
           @click="loginMode = 'sms'"
         >
-          短信验证码登录
+          手机登录
         </button>
         <button
           :class="['tab-item', { active: loginMode === 'password' }]"
           @click="loginMode = 'password'"
         >
-          密码登录
+          账号登录
+        </button>
+        <button
+          :class="['tab-item', { active: loginMode === 'email' }]"
+          @click="loginMode = 'email'"
+        >
+          邮箱登录
         </button>
       </div>
 
@@ -216,6 +222,70 @@
         </a-form-item>
       </a-form>
 
+      <!-- 邮箱登录表单 -->
+      <a-form
+        v-if="!showQrcodeContent && loginMode === 'email'"
+        :model="emailForm"
+        :rules="emailRules"
+        @finish="handleEmailLogin"
+      >
+        <a-form-item name="email">
+          <a-input
+            v-model:value="emailForm.email"
+            size="large"
+            placeholder="请输入邮箱地址"
+            class="input-apple"
+          >
+            <template #prefix>
+              <MailOutlined class="text-gray-400" />
+            </template>
+          </a-input>
+        </a-form-item>
+
+        <a-form-item name="verifyCode">
+          <div class="flex gap-2">
+            <a-input
+              v-model:value="emailForm.verifyCode"
+              size="large"
+              placeholder="请输入验证码"
+              class="input-apple flex-1"
+            />
+            <a-button
+              size="large"
+              class="verify-btn"
+              :disabled="emailVerifyCodeSent && emailVerifyCountdown > 0"
+              @click="sendEmailVerifyCode"
+            >
+              {{ emailVerifyCountdown > 0 ? `${emailVerifyCountdown}s` : '获取验证码' }}
+            </a-button>
+          </div>
+        </a-form-item>
+
+        <a-form-item>
+          <div class="flex items-center justify-between">
+            <a-checkbox v-model:checked="rememberMe" class="dark:text-gray-300">
+              两周内自动登录
+            </a-checkbox>
+            <a href="#" class="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors text-sm">
+              登录遇到问题
+            </a>
+          </div>
+        </a-form-item>
+
+        <a-form-item>
+          <a-button
+            type="primary"
+            html-type="submit"
+            size="large"
+            block
+            :loading="loading"
+            class="login-btn"
+          >
+            登录
+          </a-button>
+        </a-form-item>
+      </a-form>
+
       <!-- 注册链接 -->
       <div v-if="!showQrcodeContent" class="text-center mt-6 mb-8">
         <a-button class="register-btn" block>
@@ -255,6 +325,7 @@
 <script setup lang="ts">
 import { reactive, ref, onUnmounted } from 'vue'
 import { message } from 'ant-design-vue'
+import { sendEmailCode, emailLogin } from '~/api/user'
 import {
   UserOutlined,
   LockOutlined,
@@ -263,6 +334,8 @@ import {
   GithubOutlined,
   QrcodeOutlined,
   DesktopOutlined,
+  MailOutlined,
+  InfoCircleOutlined,
 } from '@ant-design/icons-vue'
 import type { Rule } from 'ant-design-vue/es/form'
 
@@ -275,7 +348,7 @@ const { login, currentUser, isLogin } = useUser()
 const route = useRoute() // Nuxt 自动提供的路由对象
 const loading = ref(false)
 const rememberMe = ref(false)
-const loginMode = ref<'sms' | 'password'>('sms')
+const loginMode = ref<'sms' | 'password' | 'email'>('sms')
 const showQrcodeContent = ref(false) // 控制是否显示二维码内容
 
 // 短信验证码登录表单
@@ -295,6 +368,17 @@ const passwordForm = reactive({
 const verifyCodeSent = ref(false)
 const verifyCountdown = ref(0)
 let countdownTimer: NodeJS.Timeout | null = null
+
+// 邮箱登录表单
+const emailForm = reactive({
+  email: '',
+  verifyCode: '',
+})
+
+// 邮箱验证码倒计时
+const emailVerifyCodeSent = ref(false)
+const emailVerifyCountdown = ref(0)
+let emailCountdownTimer: NodeJS.Timeout | null = null
 
 // 短信验证码表单验证规则
 const smsRules: Record<string, Rule[]> = {
@@ -317,6 +401,18 @@ const passwordRules: Record<string, Rule[]> = {
   userPassword: [
     { required: true, message: '请输入密码', trigger: 'blur' },
     { min: 8, message: '密码长度不能小于 8 位', trigger: 'blur' },
+  ],
+}
+
+// 邮箱登录表单验证规则
+const emailRules: Record<string, Rule[]> = {
+  email: [
+    { required: true, message: '请输入邮箱地址', trigger: 'blur' },
+    { type: 'email', message: '请输入有效的邮箱地址', trigger: 'blur' },
+  ],
+  verifyCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { len: 6, message: '验证码为6位', trigger: 'blur' },
   ],
 }
 
@@ -409,10 +505,67 @@ const handlePasswordLogin = async () => {
   }
 }
 
+// 发送邮箱验证码
+const sendEmailVerifyCode = async () => {
+  if (!emailForm.email) {
+    message.warning('请先输入邮箱地址')
+    return
+  }
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailPattern.test(emailForm.email)) {
+    message.warning('请输入有效的邮箱地址')
+    return
+  }
+
+  try {
+    // 调用发送验证码API
+    await sendEmailCode({ email: emailForm.email, type: 'login' })
+    emailVerifyCodeSent.value = true
+    emailVerifyCountdown.value = 60
+
+    // 倒计时
+    emailCountdownTimer = setInterval(() => {
+      emailVerifyCountdown.value--
+      if (emailVerifyCountdown.value <= 0) {
+        if (emailCountdownTimer) {
+          clearInterval(emailCountdownTimer)
+          emailCountdownTimer = null
+        }
+        emailVerifyCodeSent.value = false
+      }
+    }, 1000)
+  } catch (error) {
+    console.error('发送验证码失败:', error)
+  }
+}
+
+// 处理邮箱登录
+const handleEmailLogin = async () => {
+  loading.value = true
+  try {
+    // 调用邮箱登录API
+    const res = await emailLogin({ email: emailForm.email, code: emailForm.verifyCode })
+    if (res.code === 0) {
+      // 登录成功后刷新用户信息
+      await login(res.data)
+      // 如果有 redirect 参数，跳转到指定页面，否则跳转到首页
+      const redirect = route.query.redirect as string || '/'
+      navigateTo(redirect)
+    }
+  } catch (error) {
+    console.error('登录失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
 // 清理倒计时
 onUnmounted(() => {
   if (countdownTimer) {
     clearInterval(countdownTimer)
+  }
+  if (emailCountdownTimer) {
+    clearInterval(emailCountdownTimer)
   }
 })
 </script>

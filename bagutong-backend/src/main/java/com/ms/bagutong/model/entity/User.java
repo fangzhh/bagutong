@@ -54,6 +54,12 @@ public class User implements Serializable {
     private String phone;
 
     /**
+     * 邮箱
+     */
+    @TableField(value = "email")
+    private String email;
+
+    /**
      * 用户昵称
      */
     @TableField(value = "user_name")

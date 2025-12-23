@@ -308,4 +308,103 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             return getLoginUserVO(user);
         }
     }
+
+    @Override
+    public long userRegisterByEmail(String email, String userPassword, String checkPassword) {
+        // 1. 校验
+        if (StringUtils.isAnyBlank(email, userPassword, checkPassword)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数为空");
+        }
+        if (!isValidEmail(email)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱格式不正确");
+        }
+        if (userPassword.length() < 8 || checkPassword.length() < 8) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户密码过短");
+        }
+        // 密码和校验密码相同
+        if (!userPassword.equals(checkPassword)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "两次输入的密码不一致");
+        }
+        synchronized (email.intern()) {
+            // 邮箱不能重复
+            LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(User::getEmail, email);
+            long count = this.baseMapper.selectCount(queryWrapper);
+            if (count > 0) {
+                throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱已被注册");
+            }
+            // 2. 加密
+            String encryptPassword = DigestUtils.md5DigestAsHex((SALT + userPassword).getBytes());
+            // 3. 插入数据
+            User user = new User();
+            user.setEmail(email);
+            user.setUserPassword(encryptPassword);
+            // 使用邮箱前缀作为默认用户名
+            String emailPrefix = email.substring(0, email.indexOf("@"));
+            user.setUserName(emailPrefix);
+            // 生成账号
+            user.setUserAccount("email_" + email);
+            boolean saveResult = this.save(user);
+            if (!saveResult) {
+                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "注册失败，数据库错误");
+            }
+            return user.getId();
+        }
+    }
+
+    @Override
+    public LoginUserVO userLoginByEmail(String email, HttpServletRequest request) {
+        // 1. 校验邮箱
+        if (StringUtils.isBlank(email)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱地址不能为空");
+        }
+        if (!isValidEmail(email)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "邮箱格式不正确");
+        }
+        // 单机锁
+        synchronized (email.intern()) {
+            // 2. 查询用户是否已存在
+            LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(User::getEmail, email);
+            User user = this.getOne(queryWrapper);
+
+            // 3. 被封号，禁止登录
+            if (user != null && UserRoleEnum.BAN.getValue().equals(user.getUserRole())) {
+                throw new BusinessException(ErrorCode.FORBIDDEN_ERROR, "该用户已被封，禁止登录");
+            }
+
+            // 4. 用户不存在则自动注册
+            if (user == null) {
+                user = new User();
+                user.setEmail(email);
+                // 使用邮箱前缀作为默认用户名
+                String emailPrefix = email.substring(0, email.indexOf("@"));
+                user.setUserName(emailPrefix);
+                // 生成账号
+                user.setUserAccount("email_" + email);
+                boolean result = this.save(user);
+                if (!result) {
+                    throw new BusinessException(ErrorCode.SYSTEM_ERROR, "登录失败");
+                }
+            }
+
+            // 5. 记录用户的登录态
+            request.getSession().setAttribute(USER_LOGIN_STATE, user);
+            return getLoginUserVO(user);
+        }
+    }
+
+    /**
+     * 校验邮箱格式
+     *
+     * @param email 邮箱地址
+     * @return 是否有效
+     */
+    private boolean isValidEmail(String email) {
+        if (StringUtils.isBlank(email)) {
+            return false;
+        }
+        // 邮箱正则
+        return email.matches("^[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+)+$");
+    }
 }

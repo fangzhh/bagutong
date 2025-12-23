@@ -17,7 +17,35 @@ export interface UserLoginRequest {
  * 用户注册请求参数
  */
 export interface UserRegisterRequest {
-  userAccount: string
+  userAccount?: string
+  userPassword: string
+  checkPassword: string
+  email?: string
+  verifyCode?: string
+}
+
+/**
+ * 发送邮箱验证码请求参数
+ */
+export interface SendEmailRequest {
+  email: string
+  type: 'login' | 'register' | 'reset'
+}
+
+/**
+ * 邮箱登录请求参数
+ */
+export interface EmailLoginRequest {
+  email: string
+  code: string
+}
+
+/**
+ * 邮箱注册请求参数
+ */
+export interface EmailRegisterRequest {
+  email: string
+  verifyCode: string
   userPassword: string
   checkPassword: string
 }
@@ -116,6 +144,39 @@ export function listUserByPage(data: UserQueryRequest) {
 export function getUserById(id: number) {
   return get<UserVO>('/user/get/vo', { id }, {
     showError: true,
+  })
+}
+
+/**
+ * 发送邮箱验证码
+ */
+export function sendEmailCode(data: SendEmailRequest) {
+  return post<boolean>('/user/email/send', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '验证码已发送到您的邮箱',
+  })
+}
+
+/**
+ * 邮箱验证码登录
+ */
+export function emailLogin(data: EmailLoginRequest) {
+  return post<UserVO>('/user/login/email', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '登录成功',
+  })
+}
+
+/**
+ * 邮箱注册
+ */
+export function emailRegister(data: EmailRegisterRequest) {
+  return post<number>('/user/register/email', data, {
+    showError: true,
+    showSuccess: true,
+    successMessage: '注册成功',
   })
 }
 
