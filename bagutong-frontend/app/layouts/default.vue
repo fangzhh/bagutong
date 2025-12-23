@@ -197,7 +197,7 @@
       class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto transition-colors duration-300"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div v-auto-animate class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <!-- 关于 -->
           <div>
             <h3
@@ -247,28 +247,8 @@
             </ul>
           </div>
 
-          <!-- 友情链接 -->
-          <div>
-            <h3
-              class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
-            >
-              友情链接
-            </h3>
-            <ul class="space-y-2">
-              <li>
-                <a href="#" class="footer-link">编程导航</a>
-              </li>
-              <li>
-                <a href="#" class="footer-link">代码随想录</a>
-              </li>
-              <li>
-                <a href="#" class="footer-link">力扣中国</a>
-              </li>
-            </ul>
-          </div>
-
           <!-- 二维码 -->
-          <div>
+          <div class="md:justify-self-end">
             <h3
               class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4"
             >
