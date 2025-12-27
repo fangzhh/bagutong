@@ -1,6 +1,6 @@
 package com.ms.bagutong.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
@@ -21,29 +21,12 @@ import jakarta.servlet.http.HttpServletRequest;
 public interface QuestionBankService extends IService<QuestionBank> {
 
     /**
-     * 校验数据
-     *
-     * @param question_bank
-     * @param add 对创建的数据进行校验
-     */
-    void validQuestionBank(QuestionBank question_bank, boolean add);
-
-    /**
      * 获取查询条件
      *
      * @param questionBankQueryRequest
      * @return
      */
-    QueryWrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest questionBankQueryRequest);
-
-    /**
-     * 获取题库封装
-     *
-     * @param question_bank
-     * @param request
-     * @return
-     */
-    QuestionBankVO getQuestionBankVO(QuestionBank question_bank, HttpServletRequest request);
+    Wrapper<QuestionBank> getQueryWrapper(QuestionBankQueryRequest questionBankQueryRequest);
 
     /**
      * 分页获取题库封装
@@ -56,7 +39,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
     Page<QuestionBankVO> getQuestionBankVOPage(Page<QuestionBank> question_bankPage, HttpServletRequest request, QuestionBankQueryRequest queryRequest);
 
     /**
-     * 添加题库（业务逻辑）
+     * 添加题库
      *
      * @param questionBankAddRequest
      * @param loginUser
@@ -65,7 +48,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
     long addQuestionBank(QuestionBankAddRequest questionBankAddRequest, User loginUser);
 
     /**
-     * 删除题库（业务逻辑）
+     * 删除题库
      *
      * @param id
      * @param loginUser
@@ -74,7 +57,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
     boolean deleteQuestionBank(long id, User loginUser);
 
     /**
-     * 更新题库（业务逻辑）
+     * 更新题库
      *
      * @param questionBankUpdateRequest
      * @return 是否成功
@@ -82,11 +65,36 @@ public interface QuestionBankService extends IService<QuestionBank> {
     boolean updateQuestionBank(QuestionBankUpdateRequest questionBankUpdateRequest);
 
     /**
-     * 编辑题库（业务逻辑）
+     * 根据id获取题库的视图对象
+     *
+     * @param questionBankId
+     * @return 图库视图对象
+     */
+    QuestionBankVO getQuestionBankVoById(Long questionBankId);
+
+    /**
+     * 编辑题库
      *
      * @param questionBankEditRequest
      * @param loginUser
      * @return 是否成功
      */
     boolean editQuestionBank(QuestionBankEditRequest questionBankEditRequest, User loginUser);
+
+    /**
+     * 分页获取题库列表（封装了分页查询）
+     *
+     * @param questionBankQueryRequest
+     * @return
+     */
+    Page<QuestionBank> listQuestionBankByPage(QuestionBankQueryRequest questionBankQueryRequest);
+
+    /**
+     * 分页获取题库VO列表（封装了分页查询和VO转换）
+     *
+     * @param questionBankQueryRequest
+     * @param request
+     * @return
+     */
+    Page<QuestionBankVO> listQuestionBankVOByPage(QuestionBankQueryRequest questionBankQueryRequest, HttpServletRequest request);
 }

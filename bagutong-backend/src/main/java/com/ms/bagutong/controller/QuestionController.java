@@ -45,8 +45,7 @@ public class QuestionController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
+    /* ==================================== 用户相关接口 ==================================== */
     @Operation(summary = "创建题目", description = "用户创建新的题目")
     @PostMapping("/add")
     public BaseResponse<Long> addQuestion(
@@ -54,6 +53,7 @@ public class QuestionController {
             HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         long newQuestionId = questionService.addQuestion(questionAddRequest, loginUser);
+
         return ResultUtils.success(newQuestionId);
     }
 
@@ -65,17 +65,10 @@ public class QuestionController {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
+
         User loginUser = userService.getLoginUser(request);
         boolean result = questionService.deleteQuestion(deleteRequest.getId(), loginUser);
-        return ResultUtils.success(result);
-    }
 
-    @Operation(summary = "更新题目", description = "管理员更新题目信息")
-    @PostMapping("/update")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Boolean> updateQuestion(
-            @Parameter(description = "题目更新请求参数", required = true) @RequestBody QuestionUpdateRequest questionUpdateRequest) {
-        boolean result = questionService.updateQuestion(questionUpdateRequest);
         return ResultUtils.success(result);
     }
 
@@ -85,24 +78,8 @@ public class QuestionController {
             @Parameter(description = "题目ID", required = true, example = "1") long id,
             HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
-        // 查询数据库
-        Question question = questionService.getById(id);
-        ThrowUtils.throwIf(question == null, ErrorCode.NOT_FOUND_ERROR);
-        // 获取封装类
-        return ResultUtils.success(questionService.getQuestionVO(question, request));
-    }
 
-    @Operation(summary = "分页获取题目列表", description = "管理员分页查询题目列表，支持多条件筛选")
-    @PostMapping("/list/page")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Page<Question>> listQuestionByPage(
-            @Parameter(description = "题目查询请求参数", required = true) @RequestBody QuestionQueryRequest questionQueryRequest) {
-        long current = questionQueryRequest.getCurrent();
-        long size = questionQueryRequest.getPageSize();
-        // 查询数据库
-        Page<Question> questionPage = questionService.page(new Page<>(current, size),
-                questionService.getQueryWrapper(questionQueryRequest));
-        return ResultUtils.success(questionPage);
+        return ResultUtils.success(questionService.getQuestionVoById(id));
     }
 
     @Operation(summary = "分页获取题目视图列表", description = "分页查询题目列表，支持多条件筛选")
@@ -110,15 +87,9 @@ public class QuestionController {
     public BaseResponse<Page<QuestionVO>> listQuestionVOByPage(
             @Parameter(description = "题目查询请求参数", required = true) @RequestBody QuestionQueryRequest questionQueryRequest,
             HttpServletRequest request) {
-        long current = questionQueryRequest.getCurrent();
-        long size = questionQueryRequest.getPageSize();
-        // 限制爬虫
-        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
-        // 查询数据库
-        Page<Question> questionPage = questionService.page(new Page<>(current, size),
-                questionService.getQueryWrapper(questionQueryRequest));
-        // 获取封装类
-        return ResultUtils.success(questionService.getQuestionVOPage(questionPage, request));
+        Page<QuestionVO> questionVOPage = questionService.listQuestionVOByPage(questionQueryRequest, request);
+
+        return ResultUtils.success(questionVOPage);
     }
 
     @Operation(summary = "分页获取我的题目列表", description = "分页查询当前登录用户创建的题目列表")
@@ -130,15 +101,21 @@ public class QuestionController {
         // 补充查询条件，只查询当前登录用户的数据
         User loginUser = userService.getLoginUser(request);
         questionQueryRequest.setUserId(loginUser.getId());
-        long current = questionQueryRequest.getCurrent();
-        long size = questionQueryRequest.getPageSize();
-        // 限制爬虫
-        ThrowUtils.throwIf(size > 20, ErrorCode.PARAMS_ERROR);
-        // 查询数据库
-        Page<Question> questionPage = questionService.page(new Page<>(current, size),
-                questionService.getQueryWrapper(questionQueryRequest));
-        // 获取封装类
-        return ResultUtils.success(questionService.getQuestionVOPage(questionPage, request));
+
+        // 使用优化后的 Service 方法
+        Page<QuestionVO> questionVOPage = questionService.listQuestionVOByPage(questionQueryRequest, request);
+
+        return ResultUtils.success(questionVOPage);
+    }
+
+    @Operation(summary = "分页获取题库下的题目列表", description = "根据题库ID分页查询该题库下的所有题目")
+    @PostMapping("/list/page/vo/bank")
+    public BaseResponse<Page<QuestionVO>> listQuestionByQuestionBankIdVOByPage(
+            @Parameter(description = "题库题目查询请求参数", required = true) @RequestBody QuestionBankQuestionQueryRequest questionBankQuestionQueryRequest,
+            HttpServletRequest request) {
+        Page<QuestionVO> questionVOPage = questionService.listQuestionVOByQuestionBankId(questionBankQuestionQueryRequest, request);
+
+        return ResultUtils.success(questionVOPage);
     }
 
     @Operation(summary = "编辑题目", description = "用户编辑自己创建的题目")
@@ -148,18 +125,19 @@ public class QuestionController {
             HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         boolean result = questionService.editQuestion(questionEditRequest, loginUser);
+
         return ResultUtils.success(result);
     }
 
-    @Operation(summary = "管理员根据题库ID分页获取题目列表", description = "管理员根据题库ID分页查询该题库下的所有题目")
-    @PostMapping("/list/page/question_bank")
-    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
-    public BaseResponse<Page<Question>> listQuestionByQuestionBankIdByPage(
-            @Parameter(description = "题库题目查询请求参数", required = true) @RequestBody QuestionBankQuestionQueryRequest questionBankQuestionQueryRequest,
-            HttpServletRequest request) {
-        Page<Question> questionPage = questionService.listQuestionByQuestionBankId(questionBankQuestionQueryRequest);
-        return ResultUtils.success(questionPage);
+    /* ==================================== 管理员相关接口 ==================================== */
+
+    @Operation(summary = "更新题目", description = "管理员更新题目信息")
+    @PostMapping("/update")
+    public BaseResponse<Boolean> updateQuestion(
+            @Parameter(description = "题目更新请求参数", required = true) @RequestBody QuestionUpdateRequest questionUpdateRequest) {
+        boolean result = questionService.updateQuestion(questionUpdateRequest);
+
+        return ResultUtils.success(result);
     }
 
-    // endregion
 }

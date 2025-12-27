@@ -52,6 +52,8 @@ public class QuestionVO implements Serializable {
      */
     private List<String> tagList;
 
+    private UserVO userVO;
+
     /**
      * 封装类转对象
      *

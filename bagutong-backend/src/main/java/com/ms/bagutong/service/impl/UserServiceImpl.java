@@ -17,6 +17,8 @@ import com.ms.bagutong.model.vo.LoginUserVO;
 import com.ms.bagutong.model.vo.UserVO;
 import com.ms.bagutong.service.UserService;
 import com.ms.bagutong.utils.SqlUtils;
+import com.ms.bagutong.model.converter.UserConverter;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -42,6 +44,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      * 盐值，混淆密码
      */
     public static final String SALT = "yupi";
+
+    @Resource
+    private UserConverter userConverter;
 
     @Override
     public long userRegister(String userAccount, String userPassword, String checkPassword) {
@@ -223,9 +228,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             return null;
         }
-        LoginUserVO loginUserVO = new LoginUserVO();
-        BeanUtils.copyProperties(user, loginUserVO);
-        return loginUserVO;
+        return userConverter.toLoginUserVo(user);
     }
 
     @Override
@@ -233,9 +236,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             return null;
         }
-        UserVO userVO = new UserVO();
-        BeanUtils.copyProperties(user, userVO);
-        return userVO;
+        return userConverter.toVo(user);
     }
 
     @Override
