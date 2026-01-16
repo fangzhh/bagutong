@@ -3,15 +3,18 @@ package com.ms.bagutong.service;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ms.bagutong.model.dto.question.QuestionAddRequest;
-import com.ms.bagutong.model.dto.question.QuestionEditRequest;
-import com.ms.bagutong.model.dto.question.QuestionQueryRequest;
-import com.ms.bagutong.model.dto.question.QuestionUpdateRequest;
+import com.ms.bagutong.common.BaseResponse;
+import com.ms.bagutong.model.dto.question.*;
 import com.ms.bagutong.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
 import com.ms.bagutong.model.entity.Question;
+import com.ms.bagutong.model.entity.QuestionDoc;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.QuestionVO;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.io.IOException;
+import java.util.List;
 
 
 /**
@@ -27,7 +30,7 @@ public interface QuestionService extends IService<Question> {
      * @param loginUser
      * @return 新题目ID
      */
-    long addQuestion(QuestionAddRequest questionAddRequest, User loginUser);
+    long addQuestion(QuestionAddRequest questionAddRequest, User loginUser) throws IOException;
 
     /**
      * 删除题目
@@ -36,7 +39,7 @@ public interface QuestionService extends IService<Question> {
      * @param loginUser
      * @return 是否成功
      */
-    boolean deleteQuestion(long id, User loginUser);
+    boolean deleteQuestion(long id, User loginUser) throws IOException;
 
     /**
      * 根据题目id获取题目视图对象
@@ -52,7 +55,7 @@ public interface QuestionService extends IService<Question> {
      * @param questionUpdateRequest
      * @return 是否成功
      */
-    boolean updateQuestion(QuestionUpdateRequest questionUpdateRequest);
+    boolean updateQuestion(QuestionUpdateRequest questionUpdateRequest) throws IOException;
 
     /**
      * 编辑题目
@@ -80,4 +83,8 @@ public interface QuestionService extends IService<Question> {
      * @return
      */
     Page<QuestionVO> listQuestionVOByPage(QuestionQueryRequest questionQueryRequest, HttpServletRequest request);
+
+    void syncAll() throws IOException;
+
+    Page<QuestionVO> esSearch(QuestionEsQueryRequest questionEsQueryRequest, HttpServletRequest request) throws IOException;
 }

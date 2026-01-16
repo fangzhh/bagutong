@@ -3,32 +3,33 @@ package com.ms.bagutong.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ms.bagutong.common.BaseResponse;
 import com.ms.bagutong.common.ErrorCode;
-import com.ms.bagutong.constant.CommonConstant;
+import com.ms.bagutong.common.PageResult;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
 import com.ms.bagutong.manager.QuestionBankQuestionManager;
 import com.ms.bagutong.mapper.QuestionMapper;
-import com.ms.bagutong.model.dto.question.QuestionAddRequest;
-import com.ms.bagutong.model.dto.question.QuestionEditRequest;
-import com.ms.bagutong.model.dto.question.QuestionQueryRequest;
-import com.ms.bagutong.model.dto.question.QuestionUpdateRequest;
+import com.ms.bagutong.model.convert.QuestionConvert;
+import com.ms.bagutong.model.dto.question.*;
 import com.ms.bagutong.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
 import com.ms.bagutong.model.entity.Question;
 import com.ms.bagutong.model.entity.QuestionBankQuestion;
+import com.ms.bagutong.model.entity.QuestionDoc;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.QuestionVO;
 import com.ms.bagutong.model.converter.QuestionConverter;
+
+import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
 
 import com.ms.bagutong.model.vo.UserVO;
+import com.ms.bagutong.service.QuestionEsService;
 import com.ms.bagutong.service.QuestionService;
 import com.ms.bagutong.service.UserService;
-import com.ms.bagutong.utils.SqlUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.ObjectUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,6 +59,9 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
     @Resource
     private QuestionConverter questionConverter;
+
+    @Resource
+    private QuestionEsService questionEsService;
 
     /**
      * 分页获取题目封装
@@ -104,11 +108,28 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         return getQuestionVOPage(questionPage, request);
     }
 
+    @Override
+    public void syncAll() throws IOException {
+        questionEsService.syncAll();
+    }
+
+    @Override
+    public Page<QuestionVO> esSearch(QuestionEsQueryRequest questionEsQueryRequest,
+                                     HttpServletRequest request) throws IOException {
+        PageResult<QuestionDoc> questionDocPage=questionEsService.search(questionEsQueryRequest);
+        List<QuestionDoc> questionDocList=questionDocPage.getResults();
+        List<Question> questionList = questionDocList.stream().map(QuestionConvert::toEntity).collect(Collectors.toList());
+        Page<Question> questionPage = new Page<>(questionEsQueryRequest.getCurrent(), questionEsQueryRequest.getPageSize(), questionDocPage.getTotalHits());
+        questionPage.setRecords(questionList);
+        return getQuestionVOPage(questionPage, request);
+
+    }
+
     /**
      * 添加题目
      */
     @Override
-    public long addQuestion(QuestionAddRequest questionAddRequest, User loginUser) {
+    public long addQuestion(QuestionAddRequest questionAddRequest, User loginUser) throws IOException {
         ThrowUtils.throwIf(questionAddRequest == null, ErrorCode.PARAMS_ERROR);
 
         Question question = new Question();
@@ -118,6 +139,8 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
         boolean result = save(question);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        QuestionDoc doc = QuestionConvert.toDoc(question);
+        questionEsService.create(doc);
 
         return question.getId();
     }
@@ -126,7 +149,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
      * 删除题目
      */
     @Override
-    public boolean deleteQuestion(long id, User loginUser) {
+    public boolean deleteQuestion(long id, User loginUser) throws IOException {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
 
         Question oldQuestion = getById(id);
@@ -137,7 +160,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
         boolean result = removeById(id);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-
+        questionEsService.delete(id);
         return true;
     }
 
@@ -153,7 +176,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
      * 更新题目
      */
     @Override
-    public boolean updateQuestion(QuestionUpdateRequest questionUpdateRequest) {
+    public boolean updateQuestion(QuestionUpdateRequest questionUpdateRequest) throws IOException {
         if (questionUpdateRequest == null || questionUpdateRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -168,7 +191,8 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
         boolean result = updateById(question);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-
+        QuestionDoc doc = QuestionConvert.toDoc(question);
+        questionEsService.update(id,doc);
         return true;
     }
 

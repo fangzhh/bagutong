@@ -1,32 +1,24 @@
 package com.ms.bagutong.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ms.bagutong.common.ErrorCode;
-import com.ms.bagutong.constant.CommonConstant;
+import com.ms.bagutong.common.PageResult;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
-import com.ms.bagutong.manager.QuestionBankManager;
-import com.ms.bagutong.mapper.QuestionBankMapper;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankEditRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankQueryRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankUpdateRequest;
-import com.ms.bagutong.model.entity.QuestionBank;
-import com.ms.bagutong.model.entity.User;
-import com.ms.bagutong.model.vo.QuestionBankVO;
-import com.ms.bagutong.model.vo.QuestionBankVO;
-import com.ms.bagutong.model.converter.QuestionBankConverter;
 import com.ms.bagutong.manager.QuestionBankQuestionManager;
 import com.ms.bagutong.manager.UserQuestionCardManager;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-
+import com.ms.bagutong.mapper.QuestionBankMapper;
+import com.ms.bagutong.model.convert.QuestionBankConvert;
+import com.ms.bagutong.model.converter.QuestionBankConverter;
+import com.ms.bagutong.model.dto.questionBank.*;
+import com.ms.bagutong.model.entity.QuestionBank;
+import com.ms.bagutong.model.entity.QuestionBankDoc;
+import com.ms.bagutong.model.entity.User;
+import com.ms.bagutong.model.vo.QuestionBankVO;
+import com.ms.bagutong.service.QuestionBankEsService;
 import com.ms.bagutong.service.QuestionBankService;
 import com.ms.bagutong.service.UserService;
 import jakarta.annotation.Resource;
@@ -36,7 +28,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -59,6 +55,8 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
 
     @Resource
     private UserQuestionCardManager userQuestionCardManager;
+    @Resource
+    private QuestionBankEsService questionBankEsService;
 
     /**
      * 获取查询条件
@@ -182,8 +180,11 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
         return getQuestionBankVOPage(questionBankPage, request, questionBankQueryRequest);
     }
 
+
+
+
     @Override
-    public long addQuestionBank(QuestionBankAddRequest questionBankAddRequest, User loginUser) {
+    public long addQuestionBank(QuestionBankAddRequest questionBankAddRequest, User loginUser) throws IOException {
         // 1. 校验新增参数
         ThrowUtils.throwIf(questionBankAddRequest == null, ErrorCode.PARAMS_ERROR);
 
@@ -196,12 +197,13 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
         questionBank.setUserId(loginUser.getId());
         boolean result = save(questionBank);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-
+        QuestionBankDoc doc = QuestionBankConvert.toDoc(questionBank);
+        questionBankEsService.create(doc);
         return questionBank.getId();
     }
 
     @Override
-    public boolean deleteQuestionBank(long id, User loginUser) {
+    public boolean deleteQuestionBank(long id, User loginUser) throws IOException {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
         QuestionBank oldQuestionBank = getById(id);
         ThrowUtils.throwIf(oldQuestionBank == null, ErrorCode.NOT_FOUND_ERROR);
@@ -212,12 +214,13 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
         }
         boolean result = removeById(id);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        questionBankEsService.delete(id);
 
         return true;
     }
 
     @Override
-    public boolean updateQuestionBank(QuestionBankUpdateRequest questionBankUpdateRequest) {
+    public boolean updateQuestionBank(QuestionBankUpdateRequest questionBankUpdateRequest) throws IOException {
         // 1. 校验相关参数
         if (questionBankUpdateRequest == null || questionBankUpdateRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
@@ -232,7 +235,8 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
         ThrowUtils.throwIf(oldQuestionBank == null, ErrorCode.NOT_FOUND_ERROR);
         boolean result = updateById(questionBank);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
-
+        QuestionBankDoc doc = QuestionBankConvert.toDoc(questionBank);
+        questionBankEsService.update(id,doc);
         return true;
     }
 
@@ -279,5 +283,24 @@ public class QuestionBankServiceImpl extends ServiceImpl<QuestionBankMapper, Que
             ThrowUtils.throwIf(title.length() > 80, ErrorCode.PARAMS_ERROR, "标题过长");
         }
     }
+
+    @Override
+    public Page<QuestionBankVO> esSearch(QuestionBankEsQueryRequest questionBankEsQueryRequest, HttpServletRequest request) throws IOException {
+
+        PageResult<QuestionBankDoc> questionBankDocPage=questionBankEsService.search(questionBankEsQueryRequest);
+        List<QuestionBankDoc> questionBankDocList=questionBankDocPage.getResults();
+        List<QuestionBank> questionBankList = questionBankDocList.stream().map(QuestionBankConvert::toEntity).collect(Collectors.toList());
+        Page<QuestionBank> questionBankPage = new Page<>(questionBankEsQueryRequest.getCurrent(), questionBankEsQueryRequest.getPageSize(), questionBankDocPage.getTotalHits());
+        questionBankPage.setRecords(questionBankList);
+        QuestionBankQueryRequest questionBankQueryRequest = new QuestionBankQueryRequest();
+        questionBankQueryRequest.setSearchText(questionBankEsQueryRequest.getKeyword());
+        return getQuestionBankVOPage(questionBankPage, request,questionBankQueryRequest);
+    }
+
+    @Override
+    public void syncAll() throws IOException {
+        questionBankEsService.syncAll();
+    }
+
 
 }

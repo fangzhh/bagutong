@@ -3,14 +3,15 @@ package com.ms.bagutong.service;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankEditRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankQueryRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankUpdateRequest;
+import com.ms.bagutong.model.dto.question.QuestionEsQueryRequest;
+import com.ms.bagutong.model.dto.questionBank.*;
 import com.ms.bagutong.model.entity.QuestionBank;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.QuestionBankVO;
+import com.ms.bagutong.model.vo.QuestionVO;
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.io.IOException;
 
 
 /**
@@ -45,7 +46,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
      * @param loginUser
      * @return 新题库ID
      */
-    long addQuestionBank(QuestionBankAddRequest questionBankAddRequest, User loginUser);
+    long addQuestionBank(QuestionBankAddRequest questionBankAddRequest, User loginUser) throws IOException;
 
     /**
      * 删除题库
@@ -54,7 +55,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
      * @param loginUser
      * @return 是否成功
      */
-    boolean deleteQuestionBank(long id, User loginUser);
+    boolean deleteQuestionBank(long id, User loginUser) throws IOException;
 
     /**
      * 更新题库
@@ -62,7 +63,7 @@ public interface QuestionBankService extends IService<QuestionBank> {
      * @param questionBankUpdateRequest
      * @return 是否成功
      */
-    boolean updateQuestionBank(QuestionBankUpdateRequest questionBankUpdateRequest);
+    boolean updateQuestionBank(QuestionBankUpdateRequest questionBankUpdateRequest) throws IOException;
 
     /**
      * 根据id获取题库的视图对象
@@ -97,4 +98,8 @@ public interface QuestionBankService extends IService<QuestionBank> {
      * @return
      */
     Page<QuestionBankVO> listQuestionBankVOByPage(QuestionBankQueryRequest questionBankQueryRequest, HttpServletRequest request);
+
+    Page<QuestionBankVO> esSearch(QuestionBankEsQueryRequest questionBankEsQueryRequest, HttpServletRequest request) throws IOException;
+
+    void syncAll() throws IOException;
 }

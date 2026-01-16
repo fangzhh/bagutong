@@ -2,6 +2,11 @@
 # @author <a href="https://github.com/liyupi">程序员鱼皮</a>
 # @from <a href="https://yupi.icu">编程导航知识星球</a>
 spring:
+  mail:
+    host:
+    port:
+    username:
+    password:
   application:
     name: bagutong
   # 默认 dev 环境
@@ -22,9 +27,9 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
 #    url: jdbc:mysql://localhost:5455/bagutong
-    url: jdbc:mysql://172.16.19.5:5455/bagutong
+    url: jdbc:mysql://localhost:3306/bagutong
     username: root
-    password: infini_rag_flow
+    password: 123456
     hikari:
       # 连接池中允许的最大连接数，根据你的应用并发量调整
       maximum-pool-size: 20
@@ -40,23 +45,24 @@ spring:
       connection-test-query: SELECT 1
   # Redis 配置
   # todo 需替换配置，然后取消注释
-#  redis:
-#    database: 1
-#    host: localhost
-#    port: 6379
-#    timeout: 5000
-#    password: 123456
   # Elasticsearch 配置
   # todo 需替换配置，然后取消注释
-#  elasticsearch:
-#    uris: http://localhost:9200
-#    username: root
-#    password: 123456
+  elasticsearch:
+    uris: http://localhost:9200
+    username: elastic
+    password: hb8DBc+AAYH*kY3RdxZm
   # 文件上传
   servlet:
     multipart:
       # 大小限制
       max-file-size: 10MB
+  data:
+    redis:
+      database: 1
+      host: localhost
+      port: 6379
+      timeout: 5000
+      password: 123456
 server:
   address: 0.0.0.0
   port: 8101
@@ -75,7 +81,7 @@ mybatis-plus:
       logic-delete-field: isDelete # 全局逻辑删除的实体字段名
       logic-delete-value: 1 # 逻辑已删除值（默认为 1）
       logic-not-delete-value: 0 # 逻辑未删除值（默认为 0）
-# 微信相关
+# 微信相关      logic-delete-value: 1 # 逻辑已删除值（默认为 1）
 wx:
   # 微信公众平台
   # todo 需替换配置
@@ -115,3 +121,9 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.yupi.springbootinit.controller
+elasticsearch:
+  scheme: https
+  host: 127.0.0.1
+  port: 9200
+  username: elastic
+  password: hb8DBc+AAYH*kY3RdxZm

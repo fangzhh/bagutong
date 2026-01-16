@@ -1,0 +1,78 @@
+###
+### =========================
+### 1. 同步 MySQL → Elasticsearch
+### =========================
+POST http://localhost:8101/api/es/question/sync/all
+Content-Type: application/json
+
+###
+
+### =========================
+### 2. 新增文档
+### =========================
+POST http://localhost:8101/api/es/question
+Content-Type: application/json
+
+{
+  "id": 9999,
+  "title": "Spring Boot 整合 Elasticsearch 中文搜索",
+  "content": "使用 IK 分词器实现全文检索功能",
+  "tags": "spring, elasticsearch, ik",
+  "answer": "使用官方 Java Client",
+  "userId": 10001,
+  "viewCount": 10,
+  "priority": 1,
+  "source": "test",
+  "likeCount": 3,
+  "editTime": "2026-01-13T12:00:00",
+  "createTime": "2026-01-13T12:00:00",
+  "updateTime": "2026-01-13T12:00:00",
+  "isDelete": 0
+}
+
+
+###
+
+### =========================
+### 3. 根据 ID 查询
+### =========================
+GET http://localhost:8101/api/es/question/1
+
+
+###
+
+### =========================
+### 4. 修改文档
+### =========================
+PUT http://localhost:8101/api/es/question/1
+Content-Type: application/json
+
+{
+  "title": "Spring Boot + ES 中文搜索（已更新）",
+  "content": "IK 分词器 + 高亮搜索",
+  "priority": 2
+}
+
+
+###
+
+### =========================
+### 5. 删除文档
+### =========================
+DELETE http://localhost:8101/api/es/question/9999
+
+###
+
+### =========================
+### 6. 中文搜索（IK）
+### =========================
+GET http://localhost:8101/api/es/question/search?keyword=中文&current=1&pageSize=10
+
+###
+
+### =========================
+### 7. 搜索 Spring
+### =========================
+GET http://localhost:8101/api/es/question/search?keyword=Spring&current=1&pageSize=10
+
+

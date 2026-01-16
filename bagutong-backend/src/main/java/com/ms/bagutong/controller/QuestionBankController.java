@@ -9,10 +9,8 @@ import com.ms.bagutong.common.ResultUtils;
 import com.ms.bagutong.constant.UserConstant;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankAddRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankEditRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankQueryRequest;
-import com.ms.bagutong.model.dto.questionBank.QuestionBankUpdateRequest;
+import com.ms.bagutong.model.dto.question.QuestionEsQueryRequest;
+import com.ms.bagutong.model.dto.questionBank.*;
 import com.ms.bagutong.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
 import com.ms.bagutong.model.entity.QuestionBank;
 import com.ms.bagutong.model.entity.User;
@@ -28,6 +26,8 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 
 /**
@@ -52,7 +52,7 @@ public class QuestionBankController {
     @PostMapping("/add")
     public BaseResponse<Long> addQuestionBank(
             @Parameter(description = "题库创建请求参数", required = true) @RequestBody QuestionBankAddRequest questionBankAddRequest,
-            HttpServletRequest request) {
+            HttpServletRequest request) throws IOException {
         User loginUser = userService.getLoginUser(request);
 
         long newQuestionBankId = questionBankService.addQuestionBank(questionBankAddRequest, loginUser);
@@ -64,7 +64,7 @@ public class QuestionBankController {
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteQuestionBank(
             @Parameter(description = "删除请求参数，包含要删除的题库ID", required = true) @RequestBody DeleteRequest deleteRequest,
-            HttpServletRequest request) {
+            HttpServletRequest request) throws IOException {
         ThrowUtils.throwIf(deleteRequest == null || deleteRequest.getId() <= 0, ErrorCode.PARAMS_ERROR);
 
         User loginUser = userService.getLoginUser(request);
@@ -111,12 +111,23 @@ public class QuestionBankController {
         return ResultUtils.success(result);
     }
 
+
+
+    /* 搜索 */
+    @GetMapping("/esSearch")
+    public BaseResponse<Page<QuestionBankVO>> esSearch( @Parameter(description = "题目Es查询请求参数", required = true) QuestionBankEsQueryRequest questionBankEsQueryRequest,
+                                                    HttpServletRequest request) throws IOException {
+        Page<QuestionBankVO> questionBankVOPage = questionBankService.esSearch(questionBankEsQueryRequest,request);
+        return ResultUtils.success(questionBankVOPage);
+    }
+
+
     /* ==================================== 管理员相关接口 ==================================== */
     @Operation(summary = "更新题库", description = "管理员更新题库信息")
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateQuestionBank(
-            @Parameter(description = "题库更新请求参数", required = true) @RequestBody QuestionBankUpdateRequest questionBankUpdateRequest) {
+            @Parameter(description = "题库更新请求参数", required = true) @RequestBody QuestionBankUpdateRequest questionBankUpdateRequest) throws IOException {
         boolean result = questionBankService.updateQuestionBank(questionBankUpdateRequest);
 
         return ResultUtils.success(result);
@@ -130,6 +141,15 @@ public class QuestionBankController {
         Page<QuestionBank> question_bankPage = questionBankService.listQuestionBankByPage(questionBankQueryRequest);
 
         return ResultUtils.success(question_bankPage);
+    }
+
+
+
+    /* 手动同步全表 */
+    @PostMapping("/sync/all")
+    public String syncAll() throws IOException {
+        questionBankService.syncAll();
+        return "sync all ok";
     }
 
 }

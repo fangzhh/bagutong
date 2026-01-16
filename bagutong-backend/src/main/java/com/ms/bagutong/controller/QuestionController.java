@@ -9,14 +9,13 @@ import com.ms.bagutong.common.ResultUtils;
 import com.ms.bagutong.constant.UserConstant;
 import com.ms.bagutong.exception.BusinessException;
 import com.ms.bagutong.exception.ThrowUtils;
-import com.ms.bagutong.model.dto.question.QuestionAddRequest;
-import com.ms.bagutong.model.dto.question.QuestionEditRequest;
-import com.ms.bagutong.model.dto.question.QuestionQueryRequest;
-import com.ms.bagutong.model.dto.question.QuestionUpdateRequest;
+import com.ms.bagutong.model.dto.question.*;
 import com.ms.bagutong.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
 import com.ms.bagutong.model.entity.Question;
+import com.ms.bagutong.model.entity.QuestionDoc;
 import com.ms.bagutong.model.entity.User;
 import com.ms.bagutong.model.vo.QuestionVO;
+import com.ms.bagutong.service.QuestionEsService;
 import com.ms.bagutong.service.QuestionService;
 import com.ms.bagutong.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +25,9 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.List;
 
 
 /**
@@ -45,12 +47,13 @@ public class QuestionController {
     @Resource
     private UserService userService;
 
+
     /* ==================================== 用户相关接口 ==================================== */
     @Operation(summary = "创建题目", description = "用户创建新的题目")
     @PostMapping("/add")
     public BaseResponse<Long> addQuestion(
             @Parameter(description = "题目创建请求参数", required = true) @RequestBody QuestionAddRequest questionAddRequest,
-            HttpServletRequest request) {
+            HttpServletRequest request) throws IOException {
         User loginUser = userService.getLoginUser(request);
         long newQuestionId = questionService.addQuestion(questionAddRequest, loginUser);
 
@@ -61,7 +64,7 @@ public class QuestionController {
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteQuestion(
             @Parameter(description = "删除请求参数，包含要删除的题目ID", required = true) @RequestBody DeleteRequest deleteRequest,
-            HttpServletRequest request) {
+            HttpServletRequest request) throws IOException {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -129,15 +132,33 @@ public class QuestionController {
         return ResultUtils.success(result);
     }
 
+
+
+    /* 搜索 */
+    @GetMapping("/esSearch")
+    public BaseResponse<Page<QuestionVO>> esSearch( @Parameter(description = "题目Es查询请求参数", required = true)QuestionEsQueryRequest questionEsQueryRequest,
+                                                    HttpServletRequest request) throws IOException {
+        Page<QuestionVO> questionVOPage = questionService.esSearch(questionEsQueryRequest,request);
+        return ResultUtils.success(questionVOPage);
+    }
+
     /* ==================================== 管理员相关接口 ==================================== */
 
     @Operation(summary = "更新题目", description = "管理员更新题目信息")
     @PostMapping("/update")
     public BaseResponse<Boolean> updateQuestion(
-            @Parameter(description = "题目更新请求参数", required = true) @RequestBody QuestionUpdateRequest questionUpdateRequest) {
+            @Parameter(description = "题目更新请求参数", required = true) @RequestBody QuestionUpdateRequest questionUpdateRequest) throws IOException {
         boolean result = questionService.updateQuestion(questionUpdateRequest);
 
         return ResultUtils.success(result);
+    }
+
+
+    /* 手动同步全表 */
+    @PostMapping("/sync/all")
+    public String syncAll() throws IOException {
+        questionService.syncAll();
+        return "sync all ok";
     }
 
 }

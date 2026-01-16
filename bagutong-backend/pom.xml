@@ -33,6 +33,7 @@
         <fsrs.version>1.0.0</fsrs.version>
         <javax.mail.version>1.6.2</javax.mail.version>
         <mapstruct.version>1.6.3</mapstruct.version>
+        <elasticsearch-java.version>8.13.4</elasticsearch-java.version>
     </properties>
 
     <dependencies>
